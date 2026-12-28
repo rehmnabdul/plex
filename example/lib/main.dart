@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:plex/plex_charts/plex_chart_gant.dart';
 import 'package:plex/plex_database/plex_database.dart';
@@ -568,6 +568,7 @@ void main() async {
                   controller.text = (gridController.data as List<List<PlexDataTableValueCell>>)[row][column].value.toString();
                   return TextField(controller: controller);
                 }
+                return null;
               },
               cellEditingSubmit: (row, column) async {
                 var cell = (gridController.data as List<List<PlexDataTableValueCell>>)[row][column];
@@ -903,10 +904,10 @@ void main() async {
                     buttonType: PlexButtonType.elevated,
                     buttonIcon: const Icon(Icons.star),
                     buttonStyle: ButtonStyle(
-                      backgroundColor: MaterialStateProperty.all<Color>(Colors.amber),
-                      foregroundColor: MaterialStateProperty.all<Color>(Colors.black),
-                      elevation: MaterialStateProperty.all<double>(8.0),
-                      padding: MaterialStateProperty.all<EdgeInsets>(
+                      backgroundColor: WidgetStateProperty.all<Color>(Colors.amber),
+                      foregroundColor: WidgetStateProperty.all<Color>(Colors.black),
+                      elevation: WidgetStateProperty.all<double>(8.0),
+                      padding: WidgetStateProperty.all<EdgeInsets>(
                         const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                       ),
                     ),

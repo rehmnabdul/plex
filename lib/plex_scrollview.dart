@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 ///This [PlexScrollBehaviour] will help use touch, mouse and trackpad device gestures to work
 class PlexScrollBehavior extends MaterialScrollBehavior {

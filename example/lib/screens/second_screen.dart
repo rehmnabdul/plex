@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:plex/plex_package.dart';
-import 'package:plex/plex_rx/plex_rx.dart';
 import 'package:plex/plex_screens/plex_screen.dart';
 import 'package:plex/plex_utils/plex_dimensions.dart';
 import 'package:plex/plex_view_model/plex_view_model.dart';
@@ -12,7 +11,7 @@ class UpdatableScreenViewModel extends PlexViewModel<UpdatableScreen, _Updatable
 }
 
 class UpdatableScreen extends PlexScreen {
-  const UpdatableScreen({Key? key}) : super(key: key);
+  const UpdatableScreen({super.key});
 
   @override
   PlexState<UpdatableScreen> createState() => _UpdatableScreenState();

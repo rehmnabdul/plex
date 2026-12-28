@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 ///Plex route and side menu widget will use this clas instance to work properly
 class PlexRoute {

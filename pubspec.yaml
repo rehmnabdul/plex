@@ -1,12 +1,12 @@
 name: plex
 description: PLEX is Flutter UI framework for enterprise apps with pre-built components and best practices for efficient development in addition with many built in widgets
 
-version: 1.0.5
+version: 1.0.6
 homepage: https://github.com/rehmnabdul/plex
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
-  flutter: ">=1.17.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.1"
 
 platforms:
   android:
@@ -70,6 +70,9 @@ dependencies:
   signalr_netcore: ^1.4.0
 
   mobile_scanner: ^6.0.7
+
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
 
 dev_dependencies:
   flutter_lints: ^5.0.0

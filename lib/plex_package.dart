@@ -1,12 +1,11 @@
 // ignore_for_file: must_be_immutable, use_build_context_synchronously
 
-library plex;
+library;
 
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:plex/plex_route.dart';
 import 'package:plex/plex_screens/plex_login_screen.dart';
@@ -182,7 +181,7 @@ class PlexApp extends StatefulWidget {
       throw Exception("\"loginConfig\" should be unimplemented");
     }
 
-    if (PlexTheme.appTheme == null && themeFromColor.value != const Color(0xFF007AD7).value && themeFromImage != null) {
+    if (PlexTheme.appTheme == null && themeFromColor.toARGB32() != const Color(0xFF007AD7).toARGB32() && themeFromImage != null) {
       throw Exception("Use either \"themeFromColor\" or \"themeFromImage\"");
     }
 
@@ -297,6 +296,7 @@ class _PlexAppState extends State<PlexApp> {
   @override
   void initState() {
     super.initState();
+    Get.config(enableLog: false);
     initializePlex();
   }
 
@@ -348,22 +348,30 @@ class _PlexAppState extends State<PlexApp> {
     }
 
     return ToastificationWrapper(
-      child: GetMaterialApp(
+      child: MaterialApp(
+        navigatorKey: Get.key,
+        navigatorObservers: [GetObserver(null, Get.routing)],
         title: widget.appInfo.title,
         theme: PlexTheme.getThemeByBrightness(Brightness.light),
         darkTheme: PlexTheme.getThemeByBrightness(Brightness.dark),
         themeMode: themeMode,
         debugShowCheckedModeBanner: false,
         scrollBehavior: widget.scrollBehaviour ?? PlexScrollBehavior(),
-        enableLog: false,
+        builder: (context, child) {
+          // Bridge unmigrated dependencies that still use package:flutter/material.dart.
+          // ignore: deprecated_member_use
+          return MaterialUiCompatibilityBridge(child: child ?? const SizedBox.shrink());
+        },
         initialRoute: widget.useAuthorization
             ? PlexRoutesPaths.loginPath
             : widget.dashboardConfig != null
                 ? PlexRoutesPaths.homePath
                 : widget.appInfo.initialRoute,
-        unknownRoute: GetPage(
-          name: widget.unknownRoute?.route ?? "/NotFound",
-          page: () => widget.unknownRoute?.screen.call(context) ?? const Scaffold(body: Center(child: Text("Page not found: 404"))),
+        onUnknownRoute: (settings) => MaterialPageRoute(
+          settings: settings,
+          builder: (context) =>
+              widget.unknownRoute?.screen.call(context) ??
+              const Scaffold(body: Center(child: Text("Page not found: 404"))),
         ),
         routes: {
           if (widget.useAuthorization) ...{

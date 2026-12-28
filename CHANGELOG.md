@@ -1,3 +1,15 @@
+## 1.0.6
+
+### Breaking
+- Require Dart `^3.14.0` and Flutter `>=3.50.1`
+- Migrate Material/Cupertino APIs to `package:material_ui` and `package:cupertino_ui`
+- Apps still using `package:flutter/material.dart` must migrate or add compatibility handling; `ThemeData` / `ThemeMode` from the two libraries are distinct types
+
+### Updates
+- Replace `GetMaterialApp` with `MaterialApp` wired to GetX navigation
+- Apply `dart fix` cleanups (`withOpacity` -> `withValues`, deprecated members, unused imports)
+- Size reduction: published archive no longer includes local `build/` output and generated platform files (dry-run size dropped from 18 MB to 925 KB)
+
 ## 1.0.5
 
 ### Updates

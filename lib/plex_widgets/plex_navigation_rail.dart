@@ -1,11 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:plex/plex_package.dart';
 import 'package:plex/plex_route.dart';
 import 'package:plex/plex_theme.dart';
 import 'package:plex/plex_utils.dart';
 import 'package:plex/plex_utils/plex_dimensions.dart';
-import 'package:plex/plex_utils/plex_messages.dart';
 import 'package:plex/plex_utils/plex_routing.dart';
 import 'package:plex/plex_widgets/plex_highlight_widget.dart';
 
@@ -99,9 +97,9 @@ class PlexNavigationRail extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: PlexDim.zero, horizontal: PlexDim.small),
                   child: InkWell(
                     canRequestFocus: true,
-                    hoverColor: PlexTheme.getActiveTheme(context).primaryColor.withOpacity(0.1),
+                    hoverColor: PlexTheme.getActiveTheme(context).primaryColor.withValues(alpha: 0.1),
                     splashFactory: InkRipple.splashFactory,
-                    highlightColor: PlexTheme.getActiveTheme(context).primaryColor.withOpacity(0.5),
+                    highlightColor: PlexTheme.getActiveTheme(context).primaryColor.withValues(alpha: 0.5),
                     hoverDuration: Durations.short1,
                     enableFeedback: true,
                     borderRadius: BorderRadius.circular(PlexDim.large),

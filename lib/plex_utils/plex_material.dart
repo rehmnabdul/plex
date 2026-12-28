@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const double narrowScreenWidthThreshold = 450;
 const double mediumWidthBreakpoint = 1000;
@@ -6,11 +6,11 @@ const double largeWidthBreakpoint = 1500;
 const double transitionLength = 500;
 
 extension ColorUtils on Color {
-  MaterialStateProperty<Color> getMaterialState() =>
-      MaterialStateProperty.resolveWith<Color>(
-        (Set<MaterialState> states) {
-          if (states.contains(MaterialState.disabled)) {
-            return withOpacity(0.5);
+  WidgetStateProperty<Color> getMaterialState() =>
+      WidgetStateProperty.resolveWith<Color>(
+        (Set<WidgetState> states) {
+          if (states.contains(WidgetState.disabled)) {
+            return withValues(alpha: 0.5);
           }
           return this;
         },
@@ -33,14 +33,14 @@ extension ColorUtils on Color {
       900: Color.fromRGBO(red, green, blue, 1),
     };
 
-    return MaterialColor(value, shades);
+    return MaterialColor(toARGB32(), shades);
   }
 }
 
 extension DoubleUtils on double {
-  getMaterialState() => MaterialStateProperty.resolveWith<double>(
-        (Set<MaterialState> states) {
-          if (states.contains(MaterialState.disabled)) {
+  getMaterialState() => WidgetStateProperty.resolveWith<double>(
+        (Set<WidgetState> states) {
+          if (states.contains(WidgetState.disabled)) {
             return 0;
           }
           return this;
@@ -49,10 +49,10 @@ extension DoubleUtils on double {
 }
 
 extension TextStyleUtils on TextStyle {
-  MaterialStateProperty<TextStyle> getState() =>
-      MaterialStateProperty.resolveWith<TextStyle>(
-        (Set<MaterialState> states) {
-          if (states.contains(MaterialState.disabled)) {
+  WidgetStateProperty<TextStyle> getState() =>
+      WidgetStateProperty.resolveWith<TextStyle>(
+        (Set<WidgetState> states) {
+          if (states.contains(WidgetState.disabled)) {
             return copyWith(color: Colors.grey);
           }
           return this;

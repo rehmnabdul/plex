@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:plex/plex_package.dart';
 import 'package:plex/plex_screens/plex_screen.dart';
@@ -255,7 +255,7 @@ class _PlexLoginScreenState extends PlexState<PlexLoginScreen> {
     var splits = userData.split("|");
     if (splits.isEmpty) return "N/A";
     if (location == 0) {
-      return splits.length > 0 ? splits[0] : "N/A";
+      return splits.isNotEmpty ? splits[0] : "N/A";
     } else if (location == 1) {
       return splits.length > 1 ? splits[1] : "N/A";
     } else if (location == 2) {

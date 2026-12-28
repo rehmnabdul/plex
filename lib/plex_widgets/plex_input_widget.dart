@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:plex/plex_utils/plex_date_utils.dart';
 import 'package:plex/plex_utils/plex_dimensions.dart';
 import 'package:plex/plex_widget.dart';
@@ -148,7 +148,7 @@ class _PlexInputWidgetState<T> extends State<PlexInputWidget> {
         onChanged: (c) {
           widget.inputOnChange?.call(c.toString());
         },
-        focusNode: widget?.inputFocusNode,
+        focusNode: widget.inputFocusNode,
         obscureText: widget.isPassword,
         decoration: InputDecoration(
           // border: InputBorder.none,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:plex/plex_screens/plex_screen.dart';
 import 'package:plex/plex_screens/plex_view.dart';
@@ -27,7 +27,7 @@ class PlexViewModel<Sc extends PlexScreen, St extends PlexState<Sc>> {
   }
 
   ///Set the State of Screen on Init
-  setState(St state) => this._state = state;
+  setState(St state) => _state = state;
 
   showLoading() {
     state?.showLoading();
@@ -73,7 +73,7 @@ class PlexViewViewModel<Sc extends PlexView, St extends PlexViewState<Sc>> {
   }
 
   ///Set the State of Screen on Init
-  setState(St state) => this._state = state;
+  setState(St state) => _state = state;
 
   showLoading() {
     state?.showLoading();

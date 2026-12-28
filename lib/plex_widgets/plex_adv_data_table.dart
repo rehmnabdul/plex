@@ -2,7 +2,7 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:plex/plex_assets.dart';
 import 'package:plex/plex_theme.dart';
@@ -553,9 +553,9 @@ class _PlexAdvanceDataTableState extends State<PlexAdvanceDataTable> {
               child: SfDataGridTheme(
                 data: SfDataGridThemeData(
                   headerColor: widget.headerBackground,
-                  filterIconColor: widget.headerTextStyle?.color?.withOpacity(0.8),
+                  filterIconColor: widget.headerTextStyle?.color?.withValues(alpha: 0.8),
                   filterIconHoverColor: widget.headerTextStyle?.color,
-                  sortIconColor: widget.headerTextStyle?.color?.withOpacity(0.8),
+                  sortIconColor: widget.headerTextStyle?.color?.withValues(alpha: 0.8),
                   selectionColor: PlexTheme.selectionColor,
                 ),
                 child: SfDataGrid(

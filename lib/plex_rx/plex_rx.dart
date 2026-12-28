@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widgets.dart';
 
 typedef PlexRxListener = void Function();
@@ -15,7 +15,7 @@ class PlexRx {
 
   set value(Object value) {
     _value = value;
-    print("Rx ${id}-${value.toString()}");
+    print("Rx $id-${value.toString()}");
     for (var element in _listeners) {
       element.call();
     }
@@ -29,10 +29,10 @@ extension PlexRxExt on Object {
 }
 
 class PlexRxWidget extends StatefulWidget {
-  Widget _widget;
-  PlexRx _rx;
+  final Widget _widget;
+  final PlexRx _rx;
 
-  PlexRxWidget(this._widget, this._rx, {super.key});
+  const PlexRxWidget(this._widget, this._rx, {super.key});
 
   @override
   State<PlexRxWidget> createState() => _PlexRxWidgetState();

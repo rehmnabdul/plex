@@ -1,3 +1,40 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# Flutter/Dart/Pub related
+/pubspec.lock
+**/doc/api/
+.dart_tool/
+.packages
+build/
+
+*.db
+
+# Local generated platform output
+android/local.properties
+ios/Flutter/Generated.xcconfig
+ios/Flutter/ephemeral/
+ios/Flutter/flutter_export_environment.sh
+macos/Flutter/ephemeral/
+linux/flutter/ephemeral/
+.flutter-plugins
+.flutter-plugins-dependencies
+
 linux/flutter/ephemeral/.plugin_symlinks/file_saver/*
 linux/flutter/ephemeral/.plugin_symlinks/path_provider_linux/*
 linux/flutter/ephemeral/.plugin_symlinks/shared_preferences_linux/*

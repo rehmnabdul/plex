@@ -5,16 +5,18 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: '>=2.19.2 <4.0.0'
+  sdk: ^3.14.0
+  flutter: ">=3.50.1"
 
 dependencies:
   flutter:
     sdk: flutter
 
 #  crypto: ^3.0.3
-  google_fonts: ^6.2.1
+  google_fonts: ^9.0.0
   plex:
     path: ../../plex
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:

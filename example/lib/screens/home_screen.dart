@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:plex/plex_package.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:plex/plex_screens/plex_screen.dart';
 import 'package:plex/plex_utils/plex_dimensions.dart';
 import 'package:plex/plex_widgets/plex_card.dart';
@@ -94,39 +93,37 @@ class _FormUsageScreenState extends PlexState<FormUsageScreen> {
   @override
   Widget buildBody() {
     var myUser = MyUser("Abdur", "Rahman", 5, DateTime.now(), true, "Pak", [1]);
-    return Container(
-      child: Column(
-        children: [
-          PlexFormFieldButton(
-            properties: PlexFormFieldGeneric.title("Data"),
-            buttonIcon: Icon(Icons.abc),
-            buttonType: PlexButtonType.outlined,
+    return Column(
+      children: [
+        PlexFormFieldButton(
+          properties: PlexFormFieldGeneric.title("Data"),
+          buttonIcon: Icon(Icons.abc),
+          buttonType: PlexButtonType.outlined,
+        ),
+        PlexCard(
+          child: Padding(
+            padding: EdgeInsets.all(PlexDim.medium),
+            child: Text("Plex Card"),
           ),
-          PlexCard(
-            child: Padding(
-              padding: EdgeInsets.all(PlexDim.medium),
-              child: Text("Plex Card"),
-            ),
+        ),
+        PlexCardGlassEffect(
+          child: Text("data"),
+        ),
+        Expanded(
+          child: PlexFormWidget<MyUser>(
+            entity: myUser,
+            onSubmit: (dynamic myUser) {
+              Future(
+                    () async {
+                  showLoading();
+                  await Future.delayed(const Duration(milliseconds: 5000));
+                  hideLoading();
+                },
+              );
+            },
           ),
-          PlexCardGlassEffect(
-            child: Text("data"),
-          ),
-          Expanded(
-            child: PlexFormWidget<MyUser>(
-              entity: myUser,
-              onSubmit: (dynamic myUser) {
-                Future(
-                      () async {
-                    showLoading();
-                    await Future.delayed(const Duration(milliseconds: 5000));
-                    hideLoading();
-                  },
-                );
-              },
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Model representing a single task in the Gantt chart.
 class GantTask {
@@ -53,7 +53,7 @@ class PlexChartGant extends StatelessWidget {
   final TextStyle? taskLabelStyle;
 
   const PlexChartGant({
-    Key? key,
+    super.key,
     required this.tasks,
     required this.chartStart,
     required this.chartEnd,
@@ -62,7 +62,7 @@ class PlexChartGant extends StatelessWidget {
     this.barHeight = 32,
     this.timeLabelStyle,
     this.taskLabelStyle,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +173,7 @@ class _GantChartTaskRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
                 boxShadow: [
                   BoxShadow(
-                    color: task.color.withOpacity(0.2),
+                    color: task.color.withValues(alpha: 0.2),
                     blurRadius: 4,
                     offset: const Offset(0, 2),
                   ),

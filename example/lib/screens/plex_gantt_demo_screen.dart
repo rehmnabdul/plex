@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:plex/plex_charts/plex_chart_gant.dart';
 
 class PlexGanttDemoScreen extends StatelessWidget {
-  const PlexGanttDemoScreen({Key? key}) : super(key: key);
+  const PlexGanttDemoScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

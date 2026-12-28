@@ -3,8 +3,13 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:plex/plex_package.dart';
 import 'package:plex/plex_sp.dart';
+import 'package:plex/plex_theme/plex_theme_data.dart';
 import 'package:plex/plex_utils/plex_dimensions.dart';
 import 'package:plex/plex_utils/plex_material.dart';
+
+export 'package:plex/plex_theme/plex_brand_config.dart';
+export 'package:plex/plex_theme/plex_color_tokens.dart';
+export 'package:plex/plex_theme/plex_theme_data.dart';
 
 ///This class will hold theme related information
 class PlexTheme {
@@ -82,9 +87,16 @@ class PlexTheme {
             ? null
             : PlexApp.app.imageColorScheme;
     Color? textColor = Brightness.dark == brightness ? Colors.white : null;
+    final PlexThemeData plexTheme = PlexThemeData.resolve(
+      brightness: brightness,
+      seed: colorSchemeSeed ?? PlexApp.app.themeFromColor,
+      colorScheme: colorScheme,
+    );
 
     if (PlexTheme.appTheme != null) {
-      return PlexTheme.appTheme!;
+      return PlexTheme.appTheme!.copyWith(
+        extensions: <ThemeExtension<PlexThemeData>>[plexTheme],
+      );
     }
 
     return ThemeData(
@@ -92,6 +104,7 @@ class PlexTheme {
       colorScheme: colorScheme,
       useMaterial3: isMaterial3(),
       fontFamily: "Roboto",
+      extensions: <ThemeExtension<PlexThemeData>>[plexTheme],
       navigationBarTheme: NavigationBarThemeData(
           labelTextStyle: const TextStyle(fontSize: PlexFontSize.smallest).getState()),
       brightness: brightness,

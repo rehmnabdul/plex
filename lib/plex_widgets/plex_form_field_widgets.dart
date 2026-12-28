@@ -22,6 +22,8 @@ enum PlexButtonType {
   filledTonal,
 }
 
+enum PlexButtonSize { sm, md, lg }
+
 class PlexFormFieldGeneric {
   final String? title;
   final bool enabled;

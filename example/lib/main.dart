@@ -20,6 +20,7 @@ import 'package:plex/plex_widgets/plex_data_table_paginated.dart';
 import 'package:plex/plex_widgets/plex_form_field_widgets.dart';
 import 'package:plex/plex_widgets/plex_info_dialog.dart';
 import 'package:plex_app/screens/home_screen.dart';
+import 'package:plex_app/screens/plex_data_grid_demo_screen.dart';
 import 'package:plex_app/screens/plex_gantt_demo_screen.dart';
 import 'package:plex_app/screens/plex_info_sheet_demo_screen.dart';
 import 'package:plex_app/screens/plex_scanner_demo_screen.dart';
@@ -531,6 +532,15 @@ void main() async {
             ],
             rows: getTableData(),
           ),
+        ),
+        PlexRoute(
+          route: "/data-grid",
+          category: "Tables",
+          title: "PlexDataGrid",
+          shortTitle: "Data Grid",
+          logo: const Icon(Icons.grid_on_outlined),
+          selectedLogo: const Icon(Icons.grid_on),
+          screen: (context, {data}) => const PlexDataGridDemoScreen(),
         ),
         PlexRoute(
           route: "/advance-data-table",

@@ -39,6 +39,29 @@ PLEX offers a comprehensive suite of widgets and utilities for enterprise Flutte
 
 ### Data Tables
 
+#### `PlexDataGrid`
+Recommended typed table for new screens: sort, search, filters, grouping, freeze, edit, and CSV / Excel / PDF export. Full usage: [`docs/guides/PlexDataGridGuide.md`](docs/guides/PlexDataGridGuide.md).
+
+```dart
+PlexDataGrid<OrderRow>(
+  title: "Orders",
+  columns: [
+    PlexDataGridColumn<OrderRow>(
+      id: "id",
+      title: "ID",
+      numeric: true,
+      value: (row) => row.id,
+    ),
+    PlexDataGridColumn<OrderRow>(
+      id: "customer",
+      title: "Customer",
+      value: (row) => row.customer,
+    ),
+  ],
+  rows: orders,
+)
+```
+
 #### `PlexDataTable`
 A powerful, customizable data table with sorting, searching, and export features.
 ```dart

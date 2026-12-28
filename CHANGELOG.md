@@ -1,3 +1,30 @@
+## 1.0.7
+
+### New
+- Add `PlexDataGrid<T>`, a typed first-party table with sort, search, per-column filters, grouping, summaries, freeze panes, in-place edit, size modes, and toolbar CSV / Excel / PDF export
+- Add `PlexDataGridColumn<T>` (`id`, `title`, `value`, optional `cell` / `cellStyle`, `editable`, width and size-mode overrides)
+- Add supporting grid types: `PlexDataGridSelectionMode`, `PlexDataGridSort`, `PlexDataGridCellStyle`, `PlexDataGridColumnSizeMode`, `PlexDataGridRowSizeMode`, `PlexDataGridFilterMatch`, `PlexDataGridGroup`, `PlexDataGridSummaryCell`
+- Add theme tokens used by the grid: `PlexThemeData`, `PlexColorTokens`, `PlexDensity` / `PlexBrandConfig`. `PlexTheme.getThemeByBrightness` attaches `PlexThemeData` so the grid follows the app seed and brightness
+- Add `PlexIconButton` and `PlexButtonSize` (`sm` / `md` / `lg`) for grid toolbar actions
+- Add Plex-owned export helpers on `PlexPrinter`: `buildCsv`, `printCsv`, `saveCsvFile`, `printPdf`, `buildTablePdf`, `buildExcelBytes`
+- Add `PlexXlsx`, a minimal OOXML writer used by DataGrid Excel export
+- Add example route **Tables → PlexDataGrid** (`example/lib/screens/plex_data_grid_demo_screen.dart`)
+- Add usage guide: `docs/guides/PlexDataGridGuide.md`
+
+### Updates
+- Additive dimension steps: `PlexDim.smallMedium` / `largeMinus` / `largePlus` / `extraLargeMinus` (and related extras), `PlexFontSize.caption` / `body` / `bodyLarge` / `title`, and `PlexRadius`
+- Direct dependency: `archive` (required by `PlexXlsx`)
+- Existing tables are unchanged:
+  - `PlexAdvanceDataTable` still uses Syncfusion DataGrid
+  - `PlexDataTable` and `PlexDataTableWithPages` still export Excel through Syncfusion `PlexPrinter.printExcel`
+
+### Notes
+- Prefer `PlexDataGrid` for new tables. Import `package:plex/plex_widgets/plex_data_grid.dart`
+- DataGrid Excel on 1.0.7 uses PlexXlsx (`buildExcelBytes` + `saveExcelFile`), not Syncfusion
+- DataGrid export reads column `value`, not custom `cell` widgets
+- Auto column/row sizing samples the current page only
+- No breaking change to existing table constructors
+
 ## 1.0.6
 
 ### Breaking

@@ -2,7 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 ///This [PlexWidget] will be use to uto update the widget by updating its contorller
 class PlexWidget<T> extends StatefulWidget {
-  const PlexWidget({super.key, required this.controller, required this.createWidget, this.tag});
+  const PlexWidget({
+    super.key,
+    required this.controller,
+    required this.createWidget,
+    this.tag,
+  });
 
   final String? tag;
   final Widget Function(BuildContext context, dynamic data) createWidget;
@@ -33,6 +38,7 @@ class _PlexWidgetState<T> extends State<PlexWidget> {
   }
 }
 
+/// Controller that notifies [PlexWidget] when its value changes.
 class PlexWidgetController<T> extends ChangeNotifier {
   final void Function(T? previous, T? updated)? onUpdate;
 
@@ -75,14 +81,20 @@ class PlexWidgetController<T> extends ChangeNotifier {
     }
   }
 
-  static PlexWidgetController<T> controller<T>(PlexWidgetController<T> controller) {
+  static PlexWidgetController<T> controller<T>(
+    PlexWidgetController<T> controller,
+  ) {
     if (controller.isDisposed) {
-      controller = PlexWidgetController<T>(data: controller.data, onUpdate: controller.onUpdate);
+      controller = PlexWidgetController<T>(
+        data: controller.data,
+        onUpdate: controller.onUpdate,
+      );
     }
     return controller;
   }
 }
 
+/// Input controller that also tracks a validation error of type [E].
 class PlexInputWidgetController<T, E> extends PlexWidgetController<T> {
   PlexInputWidgetController({super.data, this.error});
 

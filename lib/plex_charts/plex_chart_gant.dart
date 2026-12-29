@@ -66,7 +66,6 @@ class PlexChartGant extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final totalHours = chartEnd.difference(chartStart).inHours;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Column(
@@ -79,15 +78,17 @@ class PlexChartGant extends StatelessWidget {
             labelStyle: timeLabelStyle,
           ),
           const SizedBox(height: 8),
-          ...tasks.map((task) => _GantChartTaskRow(
-                task: task,
-                chartStart: chartStart,
-                chartEnd: chartEnd,
-                pixelsPerHour: pixelsPerHour,
-                rowHeight: rowHeight,
-                barHeight: barHeight,
-                labelStyle: taskLabelStyle,
-              )),
+          ...tasks.map(
+            (task) => _GantChartTaskRow(
+              task: task,
+              chartStart: chartStart,
+              chartEnd: chartEnd,
+              pixelsPerHour: pixelsPerHour,
+              rowHeight: rowHeight,
+              barHeight: barHeight,
+              labelStyle: taskLabelStyle,
+            ),
+          ),
         ],
       ),
     );
@@ -122,7 +123,8 @@ class _GantChartTimeGrid extends StatelessWidget {
           alignment: Alignment.center,
           child: Text(
             '${hourTime.hour.toString().padLeft(2, '0')}:00',
-            style: labelStyle ?? const TextStyle(fontSize: 12, color: Colors.grey),
+            style:
+                labelStyle ?? const TextStyle(fontSize: 12, color: Colors.grey),
           ),
         );
       }),
@@ -152,8 +154,10 @@ class _GantChartTaskRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final startOffset = task.start.difference(chartStart).inMinutes / 60 * pixelsPerHour;
-    final duration = task.end.difference(task.start).inMinutes / 60 * pixelsPerHour;
+    final startOffset =
+        task.start.difference(chartStart).inMinutes / 60 * pixelsPerHour;
+    final duration =
+        task.end.difference(task.start).inMinutes / 60 * pixelsPerHour;
     final totalHours = chartEnd.difference(chartStart).inHours;
     final totalWidth = totalHours * pixelsPerHour;
 
@@ -183,7 +187,13 @@ class _GantChartTaskRow extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text(
                 task.title,
-                style: labelStyle ?? const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                style:
+                    labelStyle ??
+                    const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),

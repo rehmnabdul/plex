@@ -13,7 +13,6 @@ export 'package:plex/plex_theme/plex_theme_data.dart';
 
 ///This class will hold theme related information
 class PlexTheme {
-
   PlexTheme._();
 
   static Color selectionColor = const Color(0xFFACCEF7);
@@ -41,8 +40,8 @@ class PlexTheme {
     if (brightnessMode == ThemeMode.system) {
       brightnessMode =
           MediaQuery.of(context).platformBrightness == Brightness.light
-              ? ThemeMode.light
-              : ThemeMode.dark;
+          ? ThemeMode.light
+          : ThemeMode.dark;
     }
     return brightnessMode == ThemeMode.dark;
   }
@@ -53,24 +52,26 @@ class PlexTheme {
     return themeMode == 0
         ? ThemeMode.system
         : themeMode == 1
-            ? ThemeMode.light
-            : ThemeMode.dark;
+        ? ThemeMode.light
+        : ThemeMode.dark;
   }
 
   ///Set theme brightness
   static void setBrightnessMode(ThemeMode value) {
     PlexSp.instance.setInt(
-        "UseBrightnessMode",
-        value == ThemeMode.system
-            ? 0
-            : value == ThemeMode.light
-                ? 1
-                : 2);
+      "UseBrightnessMode",
+      value == ThemeMode.system
+          ? 0
+          : value == ThemeMode.light
+          ? 1
+          : 2,
+    );
   }
 
   ///Initial theme data for the app
   static ThemeData getActiveTheme(BuildContext context) => getThemeByBrightness(
-      isDarkMode(context) ? Brightness.dark : Brightness.light);
+    isDarkMode(context) ? Brightness.dark : Brightness.light,
+  );
 
   static TextTheme getTextTheme(BuildContext context) =>
       getActiveTheme(context).textTheme;
@@ -79,13 +80,13 @@ class PlexTheme {
     var colorSchemeSeed = brightness == Brightness.dark
         ? PlexApp.app.themeFromColor
         : PlexApp.app.themeFromImage == null
-            ? PlexApp.app.themeFromColor
-            : null;
+        ? PlexApp.app.themeFromColor
+        : null;
     var colorScheme = brightness == Brightness.dark
         ? null
         : PlexApp.app.themeFromImage == null
-            ? null
-            : PlexApp.app.imageColorScheme;
+        ? null
+        : PlexApp.app.imageColorScheme;
     Color? textColor = Brightness.dark == brightness ? Colors.white : null;
     final PlexThemeData plexTheme = PlexThemeData.resolve(
       brightness: brightness,
@@ -106,7 +107,9 @@ class PlexTheme {
       fontFamily: "Roboto",
       extensions: <ThemeExtension<PlexThemeData>>[plexTheme],
       navigationBarTheme: NavigationBarThemeData(
-          labelTextStyle: const TextStyle(fontSize: PlexFontSize.smallest).getState()),
+        labelTextStyle: const TextStyle(fontSize: PlexFontSize.smallest)
+            .getState(),
+      ),
       brightness: brightness,
       textTheme: PlexTheme.appTextTheme?.copyWith(
         displayLarge: TextStyle(color: textColor),
@@ -131,8 +134,12 @@ class PlexTheme {
   static Color randomColor() {
     var colorLimit = 225;
     return ColorScheme.fromSeed(
-            seedColor: Color.fromARGB(255, Random().nextInt(colorLimit),
-                Random().nextInt(colorLimit), Random().nextInt(colorLimit)))
-        .primary;
+      seedColor: Color.fromARGB(
+        255,
+        Random().nextInt(colorLimit),
+        Random().nextInt(colorLimit),
+        Random().nextInt(colorLimit),
+      ),
+    ).primary;
   }
 }

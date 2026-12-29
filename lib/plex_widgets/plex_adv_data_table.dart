@@ -19,6 +19,7 @@ import 'package:syncfusion_flutter_datagrid/datagrid.dart';
 import 'package:syncfusion_flutter_datagrid_export/export.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xl;
 
+/// Column width strategy for [PlexAdvanceDataTable].
 enum WidthMode {
   none,
   fitByColumnName,
@@ -28,6 +29,7 @@ enum WidthMode {
   auto,
 }
 
+/// Widget wrapper that sorts by a string [value] instead of child contents.
 class PlexComparableWidget extends StatelessWidget {
   final Widget widget;
   final String value;
@@ -45,16 +47,9 @@ class PlexComparableWidget extends StatelessWidget {
 
   @override
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) => value;
-
-  @override
-  int get hashCode => value.hashCode;
-
-  @override
-  bool operator ==(Object other) {
-    return hashCode == other.hashCode;
-  }
 }
 
+/// Header cell model for [PlexAdvanceDataTable].
 class PlexDataTableHeaderCell {
   final String columnName;
   final bool isNumber;
@@ -65,14 +60,27 @@ class PlexDataTableHeaderCell {
   final bool showFilterControl;
 
   ///[columnName] is required as it is text only cell
-  PlexDataTableHeaderCell.text(this.columnName, {this.isNumber = false, this.widthMode = WidthMode.auto, this.showOrderByControl = true, this.showFilterControl = true}) {
+  PlexDataTableHeaderCell.text(
+    this.columnName, {
+    this.isNumber = false,
+    this.widthMode = WidthMode.auto,
+    this.showOrderByControl = true,
+    this.showFilterControl = true,
+  }) {
     cell = null;
   }
 
   ///For custom design and handling of cell use this constructor.
   ///[columnName] is optional
-  ///[cell] is required for custom cell
-  PlexDataTableHeaderCell.custom(this.columnName, this.cell, {this.isNumber = false, this.widthMode = WidthMode.auto, this.showOrderByControl = true, this.showFilterControl = true});
+  /// `cell` is required for a custom cell
+  PlexDataTableHeaderCell.custom(
+    this.columnName,
+    this.cell, {
+    this.isNumber = false,
+    this.widthMode = WidthMode.auto,
+    this.showOrderByControl = true,
+    this.showFilterControl = true,
+  });
 
   ColumnWidthMode _getWidthMode() {
     switch (widthMode) {
@@ -92,17 +100,18 @@ class PlexDataTableHeaderCell {
   }
 }
 
+/// Value cell model for [PlexAdvanceDataTable].
 class PlexDataTableValueCell extends DataGridCell {
   late final bool isNumber;
   late final bool isWidget;
   late final String? cellValue;
 
   ///[value] is required as it is text only cell
-  PlexDataTableValueCell.text(String columnName, value, {bool numberField = false})
-      : super(
-          columnName: columnName,
-          value: value,
-        ) {
+  PlexDataTableValueCell.text(
+    String columnName,
+    value, {
+    bool numberField = false,
+  }) : super(columnName: columnName, value: value) {
     value ??= "";
     isNumber = numberField || value is int || value is double;
     isWidget = false;
@@ -110,13 +119,16 @@ class PlexDataTableValueCell extends DataGridCell {
 
   ///For custom design and handling of cell use this constructor.
   ///[value] is optional
-  ///[cell] is required for custom cell
+  /// `cell` is required for a custom cell
   PlexDataTableValueCell.custom(
     String columnName,
     String textValue,
     Widget widget, {
     bool numberField = false,
-  }) : super(columnName: columnName, value: PlexComparableWidget(widget, textValue)) {
+  }) : super(
+         columnName: columnName,
+         value: PlexComparableWidget(widget, textValue),
+       ) {
     cellValue = textValue;
     isWidget = true;
     isNumber = numberField || value is int || value is double;
@@ -124,13 +136,26 @@ class PlexDataTableValueCell extends DataGridCell {
 
   PlexDataTableValueCell clone({dynamic newValue}) {
     if (!isWidget) {
-      return PlexDataTableValueCell.text(columnName, newValue ?? value, numberField: isNumber);
+      return PlexDataTableValueCell.text(
+        columnName,
+        newValue ?? value,
+        numberField: isNumber,
+      );
     } else {
-      return PlexDataTableValueCell.custom(columnName, newValue ?? cellValue, value, numberField: isNumber);
+      return PlexDataTableValueCell.custom(
+        columnName,
+        newValue ?? cellValue,
+        value,
+        numberField: isNumber,
+      );
     }
   }
 }
 
+/// Legacy Syncfusion data table kept for existing call sites.
+///
+/// Prefer `PlexDataGrid` for new screens. This widget still supports freeze
+/// panes, grouping, Excel/PDF export, and custom header or value cells.
 class PlexAdvanceDataTable extends StatefulWidget {
   const PlexAdvanceDataTable({
     super.key,
@@ -182,7 +207,12 @@ class PlexAdvanceDataTable extends StatefulWidget {
   final bool autoExpandGroups;
   final String? groupSummaryFormat;
   final String Function(String summary)? groupSummary;
-  final String Function(String columnName, DataGridRow row, List<DataGridRow> rows)? customGroupingSummary;
+  final String Function(
+    String columnName,
+    DataGridRow row,
+    List<DataGridRow> rows,
+  )?
+  customGroupingSummary;
 
   ///Editing a Cell
   final Widget? Function(int row, int column)? cellEditingWidget;
@@ -236,7 +266,8 @@ class _PlexAdvanceDataTableState extends State<PlexAdvanceDataTable> {
     if (widget.initialColumnGroup == null) return;
     var oldSelection = source.groupedColumns;
     for (var item in widget.initialColumnGroup!) {
-      if (oldSelection.firstWhereOrNull((column) => column.name == item) == null) {
+      if (oldSelection.firstWhereOrNull((column) => column.name == item) ==
+          null) {
         source.addColumnGroup(ColumnGroup(name: item, sortGroupRows: true));
       }
     }
@@ -254,13 +285,21 @@ class _PlexAdvanceDataTableState extends State<PlexAdvanceDataTable> {
             spaceSmall(),
             Row(
               children: [
-                Expanded(child: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.bold))),
+                Expanded(
+                  child: Text(
+                    widget.title,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
                 if (isLargeScreen(context) || isExtLargeScreen(context)) ...{
                   ...?widget.customWidgets?.call(context),
                   if (widget.enableColumnGrouping) ...{
                     space(8),
                     PlexFormFieldButton(
-                      properties: PlexFormFieldGeneric(title: "Group By", useMargin: false),
+                      properties: PlexFormFieldGeneric(
+                        title: "Group By",
+                        useMargin: false,
+                      ),
                       buttonIcon: Icon(Icons.grid_view_outlined),
                       buttonClick: () {
                         showPlexMultiSelection<ColumnGroup>(
@@ -272,13 +311,19 @@ class _PlexAdvanceDataTableState extends State<PlexAdvanceDataTable> {
                           onSelect: (items) {
                             var oldSelection = source.groupedColumns;
                             for (var column in oldSelection) {
-                              if (items.firstWhereOrNull((item) => item.name == column.name) == null) {
+                              if (items.firstWhereOrNull(
+                                    (item) => item.name == column.name,
+                                  ) ==
+                                  null) {
                                 source.removeColumnGroup(column);
                               }
                             }
                             oldSelection = source.groupedColumns;
                             for (var item in items) {
-                              if (oldSelection.firstWhereOrNull((column) => column.name == item.name) == null) {
+                              if (oldSelection.firstWhereOrNull(
+                                    (column) => column.name == item.name,
+                                  ) ==
+                                  null) {
                                 source.addColumnGroup(item);
                               }
                             }
@@ -286,7 +331,14 @@ class _PlexAdvanceDataTableState extends State<PlexAdvanceDataTable> {
                             source.notifyListeners();
                           },
                           initialSelection: source.groupedColumns,
-                          items: widget.columns.map((e) => ColumnGroup(name: e.columnName, sortGroupRows: true)).toList(),
+                          items: widget.columns
+                              .map(
+                                (e) => ColumnGroup(
+                                  name: e.columnName,
+                                  sortGroupRows: true,
+                                ),
+                              )
+                              .toList(),
                         );
                       },
                     ),
@@ -296,16 +348,34 @@ class _PlexAdvanceDataTableState extends State<PlexAdvanceDataTable> {
                     PlexFormFieldButton(
                       properties: PlexFormFieldGeneric(useMargin: false),
                       buttonClick: () async {
-                        final xl.Workbook workbook = key.currentState!.exportToExcelWorkbook();
-                        workbook.worksheets[0].getRangeByIndex(1, 1, workbook.worksheets[0].rows.count, workbook.worksheets[0].columns.count).autoFit();
+                        final xl.Workbook workbook = key.currentState!
+                            .exportToExcelWorkbook();
+                        workbook.worksheets[0]
+                            .getRangeByIndex(
+                              1,
+                              1,
+                              workbook.worksheets[0].rows.count,
+                              workbook.worksheets[0].columns.count,
+                            )
+                            .autoFit();
                         final List<int> bytes = workbook.saveAsStream();
-                        var path = await PlexPrinter.saveExcelFile(widget.title, bytes);
+                        var path = await PlexPrinter.saveExcelFile(
+                          widget.title,
+                          bytes,
+                        );
                         if (path == null) {
-                          context.showSnackBar("Unable to save file, Please try again...");
+                          context.showSnackBar(
+                            "Unable to save file, Please try again...",
+                          );
                         }
                         context.showSnackBar("Report saved at \"$path\"");
                       },
-                      buttonIcon: Image.asset(excel, width: 20, height: 20, color: Colors.green),
+                      buttonIcon: Image.asset(
+                        excel,
+                        width: 20,
+                        height: 20,
+                        color: Colors.green,
+                      ),
                     ),
                   },
                   if (widget.enablePdfExport) ...{
@@ -313,15 +383,27 @@ class _PlexAdvanceDataTableState extends State<PlexAdvanceDataTable> {
                     PlexFormFieldButton(
                       properties: PlexFormFieldGeneric(useMargin: false),
                       buttonClick: () async {
-                        var document = key.currentState!.exportToPdfDocument(autoColumnWidth: true);
+                        var document = key.currentState!.exportToPdfDocument(
+                          autoColumnWidth: true,
+                        );
                         final List<int> bytes = document.saveSync();
-                        var path = await PlexPrinter.savePdfFile(widget.title, bytes);
+                        var path = await PlexPrinter.savePdfFile(
+                          widget.title,
+                          bytes,
+                        );
                         if (path == null) {
-                          context.showSnackBar("Unable to save file, Please try again...");
+                          context.showSnackBar(
+                            "Unable to save file, Please try again...",
+                          );
                         }
                         context.showSnackBar("Report saved at \"$path\"");
                       },
-                      buttonIcon: Image.asset(pdf, width: 20, height: 20, color: Colors.redAccent),
+                      buttonIcon: Image.asset(
+                        pdf,
+                        width: 20,
+                        height: 20,
+                        color: Colors.redAccent,
+                      ),
                     ),
                   },
                   if (widget.onRefresh != null) ...{
@@ -348,25 +430,50 @@ class _PlexAdvanceDataTableState extends State<PlexAdvanceDataTable> {
                           onSelect: (items) {
                             var oldSelection = source.groupedColumns;
                             for (var column in oldSelection) {
-                              if (items.firstWhereOrNull((item) => item.name == column.name) == null) {
+                              if (items.firstWhereOrNull(
+                                    (item) => item.name == column.name,
+                                  ) ==
+                                  null) {
                                 source.removeColumnGroup(column);
                               }
                             }
 
                             oldSelection = source.groupedColumns;
                             for (var item in items) {
-                              if (oldSelection.firstWhereOrNull((column) => column.name == item.name) == null) {
+                              if (oldSelection.firstWhereOrNull(
+                                    (column) => column.name == item.name,
+                                  ) ==
+                                  null) {
                                 source.addColumnGroup(item);
                               }
                             }
                           },
                           initialSelection: source.groupedColumns,
-                          items: widget.columns.map((e) => ColumnGroup(name: e.columnName, sortGroupRows: true)).toList(),
+                          items: widget.columns
+                              .map(
+                                (e) => ColumnGroup(
+                                  name: e.columnName,
+                                  sortGroupRows: true,
+                                ),
+                              )
+                              .toList(),
                         );
                       },
-                      style: ButtonStyle(backgroundColor: Colors.blue.shade100.getMaterialState(), elevation: PlexDim.smallest.getMaterialState()),
-                      icon: Image.asset(groupData, height: 25, width: 25, color: Colors.blue),
-                      label: const Text('Group By', style: TextStyle(color: Colors.blue)),
+                      style: ButtonStyle(
+                        backgroundColor: Colors.blue.shade100
+                            .getMaterialState(),
+                        elevation: PlexDim.smallest.getMaterialState(),
+                      ),
+                      icon: Image.asset(
+                        groupData,
+                        height: 25,
+                        width: 25,
+                        color: Colors.blue,
+                      ),
+                      label: const Text(
+                        'Group By',
+                        style: TextStyle(color: Colors.blue),
+                      ),
                     ),
                   },
                   MenuAnchor(
@@ -374,35 +481,78 @@ class _PlexAdvanceDataTableState extends State<PlexAdvanceDataTable> {
                       if (widget.enableExcelExport) ...{
                         MenuItemButton(
                           onPressed: () async {
-                            final xl.Workbook workbook = key.currentState!.exportToExcelWorkbook();
-                            workbook.worksheets[0].getRangeByIndex(1, 1, workbook.worksheets[0].rows.count, workbook.worksheets[0].columns.count).autoFit();
+                            final xl.Workbook workbook = key.currentState!
+                                .exportToExcelWorkbook();
+                            workbook.worksheets[0]
+                                .getRangeByIndex(
+                                  1,
+                                  1,
+                                  workbook.worksheets[0].rows.count,
+                                  workbook.worksheets[0].columns.count,
+                                )
+                                .autoFit();
                             final List<int> bytes = workbook.saveAsStream();
-                            var path = await PlexPrinter.saveExcelFile(widget.title, bytes);
+                            var path = await PlexPrinter.saveExcelFile(
+                              widget.title,
+                              bytes,
+                            );
 
                             if (path == null) {
-                              context.showSnackBar("Unable to save file, Please try again...");
+                              context.showSnackBar(
+                                "Unable to save file, Please try again...",
+                              );
                             }
                             context.showSnackBar("Report saved at \"$path\"");
                           },
-                          style: ButtonStyle(backgroundColor: Colors.green.shade100.getMaterialState(), elevation: PlexDim.smallest.getMaterialState()),
-                          leadingIcon: Image.asset(excel, width: 20, height: 20, color: Colors.green),
-                          child: const Text('Excel', style: TextStyle(color: Colors.green)),
+                          style: ButtonStyle(
+                            backgroundColor: Colors.green.shade100
+                                .getMaterialState(),
+                            elevation: PlexDim.smallest.getMaterialState(),
+                          ),
+                          leadingIcon: Image.asset(
+                            excel,
+                            width: 20,
+                            height: 20,
+                            color: Colors.green,
+                          ),
+                          child: const Text(
+                            'Excel',
+                            style: TextStyle(color: Colors.green),
+                          ),
                         ),
                       },
                       if (widget.enablePdfExport) ...{
                         MenuItemButton(
                           onPressed: () async {
-                            var document = key.currentState!.exportToPdfDocument(autoColumnWidth: true);
+                            var document = key.currentState!
+                                .exportToPdfDocument(autoColumnWidth: true);
                             final List<int> bytes = document.saveSync();
-                            var path = await PlexPrinter.savePdfFile(widget.title, bytes);
+                            var path = await PlexPrinter.savePdfFile(
+                              widget.title,
+                              bytes,
+                            );
                             if (path == null) {
-                              context.showSnackBar("Unable to save file, Please try again...");
+                              context.showSnackBar(
+                                "Unable to save file, Please try again...",
+                              );
                             }
                             context.showSnackBar("Report saved at \"$path\"");
                           },
-                          style: ButtonStyle(backgroundColor: Colors.red.shade100.getMaterialState(), elevation: PlexDim.smallest.getMaterialState()),
-                          leadingIcon: Image.asset(pdf, width: 20, height: 20, color: Colors.redAccent),
-                          child: const Text('Pdf', style: TextStyle(color: Colors.redAccent)),
+                          style: ButtonStyle(
+                            backgroundColor: Colors.red.shade100
+                                .getMaterialState(),
+                            elevation: PlexDim.smallest.getMaterialState(),
+                          ),
+                          leadingIcon: Image.asset(
+                            pdf,
+                            width: 20,
+                            height: 20,
+                            color: Colors.redAccent,
+                          ),
+                          child: const Text(
+                            'Pdf',
+                            style: TextStyle(color: Colors.redAccent),
+                          ),
                         ),
                       },
                       if (widget.onRefresh != null) ...{
@@ -445,8 +595,17 @@ class _PlexAdvanceDataTableState extends State<PlexAdvanceDataTable> {
                     menuChildren: [
                       if (widget.enableColumnGrouping) ...{
                         MenuItemButton(
-                          style: ButtonStyle(backgroundColor: Colors.blue.shade100.getMaterialState(), elevation: PlexDim.smallest.getMaterialState()),
-                          leadingIcon: Image.asset(groupData, height: 25, width: 25, color: Colors.blue),
+                          style: ButtonStyle(
+                            backgroundColor: Colors.blue.shade100
+                                .getMaterialState(),
+                            elevation: PlexDim.smallest.getMaterialState(),
+                          ),
+                          leadingIcon: Image.asset(
+                            groupData,
+                            height: 25,
+                            width: 25,
+                            color: Colors.blue,
+                          ),
                           onPressed: () {
                             showPlexMultiSelection<ColumnGroup>(
                               context,
@@ -457,57 +616,116 @@ class _PlexAdvanceDataTableState extends State<PlexAdvanceDataTable> {
                               onSelect: (items) {
                                 var oldSelection = source.groupedColumns;
                                 for (var column in oldSelection) {
-                                  if (items.firstWhereOrNull((item) => item.name == column.name) == null) {
+                                  if (items.firstWhereOrNull(
+                                        (item) => item.name == column.name,
+                                      ) ==
+                                      null) {
                                     source.removeColumnGroup(column);
                                   }
                                 }
 
                                 oldSelection = source.groupedColumns;
                                 for (var item in items) {
-                                  if (oldSelection.firstWhereOrNull((column) => column.name == item.name) == null) {
+                                  if (oldSelection.firstWhereOrNull(
+                                        (column) => column.name == item.name,
+                                      ) ==
+                                      null) {
                                     source.addColumnGroup(item);
                                   }
                                 }
                               },
                               initialSelection: source.groupedColumns,
-                              items: widget.columns.map((e) => ColumnGroup(name: e.columnName, sortGroupRows: true)).toList(),
+                              items: widget.columns
+                                  .map(
+                                    (e) => ColumnGroup(
+                                      name: e.columnName,
+                                      sortGroupRows: true,
+                                    ),
+                                  )
+                                  .toList(),
                             );
                           },
-                          child: const Text('Group By', style: TextStyle(color: Colors.blue)),
+                          child: const Text(
+                            'Group By',
+                            style: TextStyle(color: Colors.blue),
+                          ),
                         ),
                       },
                       if (widget.enableExcelExport) ...{
                         MenuItemButton(
                           onPressed: () async {
-                            final xl.Workbook workbook = key.currentState!.exportToExcelWorkbook();
-                            workbook.worksheets[0].getRangeByIndex(1, 1, workbook.worksheets[0].rows.count, workbook.worksheets[0].columns.count).autoFit();
+                            final xl.Workbook workbook = key.currentState!
+                                .exportToExcelWorkbook();
+                            workbook.worksheets[0]
+                                .getRangeByIndex(
+                                  1,
+                                  1,
+                                  workbook.worksheets[0].rows.count,
+                                  workbook.worksheets[0].columns.count,
+                                )
+                                .autoFit();
                             final List<int> bytes = workbook.saveAsStream();
-                            var path = await PlexPrinter.saveExcelFile(widget.title, bytes);
+                            var path = await PlexPrinter.saveExcelFile(
+                              widget.title,
+                              bytes,
+                            );
 
                             if (path == null) {
-                              context.showSnackBar("Unable to save file, Please try again...");
+                              context.showSnackBar(
+                                "Unable to save file, Please try again...",
+                              );
                             }
                             context.showSnackBar("Report saved at \"$path\"");
                           },
-                          style: ButtonStyle(backgroundColor: Colors.green.shade100.getMaterialState(), elevation: PlexDim.smallest.getMaterialState()),
-                          leadingIcon: Image.asset(excel, width: 20, height: 20, color: Colors.green),
-                          child: const Text('Excel', style: TextStyle(color: Colors.green)),
+                          style: ButtonStyle(
+                            backgroundColor: Colors.green.shade100
+                                .getMaterialState(),
+                            elevation: PlexDim.smallest.getMaterialState(),
+                          ),
+                          leadingIcon: Image.asset(
+                            excel,
+                            width: 20,
+                            height: 20,
+                            color: Colors.green,
+                          ),
+                          child: const Text(
+                            'Excel',
+                            style: TextStyle(color: Colors.green),
+                          ),
                         ),
                       },
                       if (widget.enablePdfExport) ...{
                         MenuItemButton(
                           onPressed: () async {
-                            var document = key.currentState!.exportToPdfDocument(autoColumnWidth: true);
+                            var document = key.currentState!
+                                .exportToPdfDocument(autoColumnWidth: true);
                             final List<int> bytes = document.saveSync();
-                            var path = await PlexPrinter.savePdfFile(widget.title, bytes);
+                            var path = await PlexPrinter.savePdfFile(
+                              widget.title,
+                              bytes,
+                            );
                             if (path == null) {
-                              context.showSnackBar("Unable to save file, Please try again...");
+                              context.showSnackBar(
+                                "Unable to save file, Please try again...",
+                              );
                             }
                             context.showSnackBar("Report saved at \"$path\"");
                           },
-                          style: ButtonStyle(backgroundColor: Colors.red.shade100.getMaterialState(), elevation: PlexDim.smallest.getMaterialState()),
-                          leadingIcon: Image.asset(pdf, width: 20, height: 20, color: Colors.redAccent),
-                          child: const Text('Pdf', style: TextStyle(color: Colors.redAccent)),
+                          style: ButtonStyle(
+                            backgroundColor: Colors.red.shade100
+                                .getMaterialState(),
+                            elevation: PlexDim.smallest.getMaterialState(),
+                          ),
+                          leadingIcon: Image.asset(
+                            pdf,
+                            width: 20,
+                            height: 20,
+                            color: Colors.redAccent,
+                          ),
+                          child: const Text(
+                            'Pdf',
+                            style: TextStyle(color: Colors.redAccent),
+                          ),
                         ),
                       },
                       if (widget.onRefresh != null) ...{
@@ -553,9 +771,13 @@ class _PlexAdvanceDataTableState extends State<PlexAdvanceDataTable> {
               child: SfDataGridTheme(
                 data: SfDataGridThemeData(
                   headerColor: widget.headerBackground,
-                  filterIconColor: widget.headerTextStyle?.color?.withValues(alpha: 0.8),
+                  filterIconColor: widget.headerTextStyle?.color?.withValues(
+                    alpha: 0.8,
+                  ),
                   filterIconHoverColor: widget.headerTextStyle?.color,
-                  sortIconColor: widget.headerTextStyle?.color?.withValues(alpha: 0.8),
+                  sortIconColor: widget.headerTextStyle?.color?.withValues(
+                    alpha: 0.8,
+                  ),
                   selectionColor: PlexTheme.selectionColor,
                 ),
                 child: SfDataGrid(
@@ -580,10 +802,13 @@ class _PlexAdvanceDataTableState extends State<PlexAdvanceDataTable> {
                   isScrollbarAlwaysShown: true,
                   shrinkWrapRows: false,
                   shrinkWrapColumns: false,
-                  columnWidthCalculationRange: ColumnWidthCalculationRange.allRows,
+                  columnWidthCalculationRange:
+                      ColumnWidthCalculationRange.allRows,
                   navigationMode: GridNavigationMode.cell,
                   autoExpandGroups: widget.autoExpandGroups,
-                  groupCaptionTitleFormat: widget.groupSummaryFormat ?? '{ColumnName} : {Key} - {ItemsCount} Items',
+                  groupCaptionTitleFormat:
+                      widget.groupSummaryFormat ??
+                      '{ColumnName} : {Key} - {ItemsCount} Items',
                   // onCellTap: (details) {
                   //   if (details.rowColumnIndex.rowIndex == 0) return;
                   //   if (widget.enableCopy) {
@@ -638,7 +863,12 @@ class _PlexAdvanceDataTableDataSource extends DataGridSource {
   final String Function(String summary)? groupSummary;
   final Widget? Function(int row, int col)? cellEditingWidget;
   final Future Function(int row, int col)? cellEditingSubmit;
-  final String Function(String columnName, DataGridRow row, List<DataGridRow> rows)? customGroupingSummary;
+  final String Function(
+    String columnName,
+    DataGridRow row,
+    List<DataGridRow> rows,
+  )?
+  customGroupingSummary;
 
   final int? pageSize;
 
@@ -653,7 +883,9 @@ class _PlexAdvanceDataTableDataSource extends DataGridSource {
     Color? alternateColor,
   }) {
     _data = data.map((e) => DataGridRow(cells: e)).toList();
-    _dataGridRows = pageSize != null && pageSize! <= data.length ? _data.getRange(0, pageSize!).toList(growable: false) : _data;
+    _dataGridRows = pageSize != null && pageSize! <= data.length
+        ? _data.getRange(0, pageSize!).toList(growable: false)
+        : _data;
     _alternateColor = alternateColor;
   }
 
@@ -666,36 +898,55 @@ class _PlexAdvanceDataTableDataSource extends DataGridSource {
   }
 
   @override
-  Widget? buildEditWidget(DataGridRow dataGridRow, RowColumnIndex rowColumnIndex, GridColumn column, CellSubmit submitCell) {
-    return cellEditingWidget?.call(rowColumnIndex.rowIndex, rowColumnIndex.columnIndex - 1);
+  Widget? buildEditWidget(
+    DataGridRow dataGridRow,
+    RowColumnIndex rowColumnIndex,
+    GridColumn column,
+    CellSubmit submitCell,
+  ) {
+    return cellEditingWidget?.call(
+      rowColumnIndex.rowIndex,
+      rowColumnIndex.columnIndex - 1,
+    );
   }
 
   @override
-  Future<void> onCellSubmit(DataGridRow dataGridRow, RowColumnIndex rowColumnIndex, GridColumn column) async {
-    await cellEditingSubmit?.call(rowColumnIndex.rowIndex, rowColumnIndex.columnIndex - 1);
+  Future<void> onCellSubmit(
+    DataGridRow dataGridRow,
+    RowColumnIndex rowColumnIndex,
+    GridColumn column,
+  ) async {
+    await cellEditingSubmit?.call(
+      rowColumnIndex.rowIndex,
+      rowColumnIndex.columnIndex - 1,
+    );
   }
 
   @override
   DataGridRowAdapter? buildRow(DataGridRow row) {
     return DataGridRowAdapter(
-        color: isAlternate++ % 2 == 0 ? _alternateColor : null,
-        cells: row.getCells().map((dataGridCell) {
-          var cell = dataGridCell as PlexDataTableValueCell;
-          return cell.isWidget
-              ? cell.value as Widget
-              : Padding(
-                  padding: const EdgeInsets.all(PlexDim.medium - 1),
-                  child: Text(
-                    dataGridCell.value.toString(),
-                    textAlign: cell.isNumber ? TextAlign.right : TextAlign.left,
-                    softWrap: true,
-                  ),
-                );
-        }).toList());
+      color: isAlternate++ % 2 == 0 ? _alternateColor : null,
+      cells: row.getCells().map((dataGridCell) {
+        var cell = dataGridCell as PlexDataTableValueCell;
+        return cell.isWidget
+            ? cell.value as Widget
+            : Padding(
+                padding: const EdgeInsets.all(PlexDim.medium - 1),
+                child: Text(
+                  dataGridCell.value.toString(),
+                  textAlign: cell.isNumber ? TextAlign.right : TextAlign.left,
+                  softWrap: true,
+                ),
+              );
+      }).toList(),
+    );
   }
 
   @override
-  Widget? buildGroupCaptionCellWidget(RowColumnIndex rowColumnIndex, String summaryValue) {
+  Widget? buildGroupCaptionCellWidget(
+    RowColumnIndex rowColumnIndex,
+    String summaryValue,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
       child: Text(groupSummary?.call(summaryValue) ?? summaryValue),
@@ -709,9 +960,13 @@ class _PlexAdvanceDataTableDataSource extends DataGridSource {
     int endIndex = startIndex + pageSize!;
     if (startIndex < _data.length) {
       if (endIndex <= _data.length) {
-        _dataGridRows = _data.getRange(startIndex, endIndex).toList(growable: false);
+        _dataGridRows = _data
+            .getRange(startIndex, endIndex)
+            .toList(growable: false);
       } else {
-        _dataGridRows = _data.getRange(startIndex, _data.length).toList(growable: false);
+        _dataGridRows = _data
+            .getRange(startIndex, _data.length)
+            .toList(growable: false);
       }
     } else {
       _dataGridRows = [];
@@ -730,6 +985,7 @@ class _PlexAdvanceDataTableDataSource extends DataGridSource {
   }
 }
 
+/// Column sizer that measures header and cell text with a bold font.
 class CustomColumnSizer extends ColumnSizer {
   @override
   double computeHeaderCellWidth(GridColumn column, TextStyle style) {
@@ -738,7 +994,12 @@ class CustomColumnSizer extends ColumnSizer {
   }
 
   @override
-  double computeCellWidth(GridColumn column, DataGridRow row, Object? cellValue, TextStyle textStyle) {
+  double computeCellWidth(
+    GridColumn column,
+    DataGridRow row,
+    Object? cellValue,
+    TextStyle textStyle,
+  ) {
     textStyle = textStyle.copyWith(fontWeight: FontWeight.bold);
     return super.computeCellWidth(column, row, cellValue, textStyle);
   }

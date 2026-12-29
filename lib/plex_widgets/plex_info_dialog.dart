@@ -49,7 +49,10 @@ class PlexInfoDialog {
     BoxConstraints? constraints,
     bool useSafeArea = true,
     double elevation = PlexDim.small,
-    EdgeInsets insetPadding = const EdgeInsets.symmetric(horizontal: 40.0, vertical: 24.0),
+    EdgeInsets insetPadding = const EdgeInsets.symmetric(
+      horizontal: 40.0,
+      vertical: 24.0,
+    ),
     Widget? customContent,
   }) {
     return showDialog<T>(
@@ -108,7 +111,9 @@ class PlexInfoDialog {
                         if (showCancel)
                           Expanded(
                             child: PlexFormFieldButton(
-                              properties: PlexFormFieldGeneric.title(cancelLabel),
+                              properties: PlexFormFieldGeneric.title(
+                                cancelLabel,
+                              ),
                               buttonType: cancelButtonType,
                               buttonClick: () {
                                 Plex.back();
@@ -117,16 +122,20 @@ class PlexInfoDialog {
                             ),
                           ),
                         if (actions != null)
-                          ...actions.map((action) => Expanded(
-                                child: PlexFormFieldButton(
-                                  properties: PlexFormFieldGeneric.title(action.label),
-                                  buttonType: action.actionType,
-                                  buttonClick: () {
-                                    Plex.back();
-                                    action.onPressed?.call();
-                                  },
+                          ...actions.map(
+                            (action) => Expanded(
+                              child: PlexFormFieldButton(
+                                properties: PlexFormFieldGeneric.title(
+                                  action.label,
                                 ),
-                              )),
+                                buttonType: action.actionType,
+                                buttonClick: () {
+                                  Plex.back();
+                                  action.onPressed?.call();
+                                },
+                              ),
+                            ),
+                          ),
                         if (showOk)
                           Expanded(
                             child: PlexFormFieldButton(
@@ -160,5 +169,9 @@ class PlexInfoDialogAction {
   final VoidCallback? onPressed;
   final PlexButtonType actionType;
 
-  PlexInfoDialogAction({required this.label, this.onPressed, this.actionType = PlexButtonType.text});
+  PlexInfoDialogAction({
+    required this.label,
+    this.onPressed,
+    this.actionType = PlexButtonType.text,
+  });
 }

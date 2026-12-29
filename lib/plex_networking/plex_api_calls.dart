@@ -1,5 +1,7 @@
 import 'dart:convert';
-import 'dart:io';
+
+import 'package:plex/plex_compat/plex_io.dart';
+
 import 'package:http/http.dart' as http;
 
 import 'package:flutter/foundation.dart';
@@ -23,7 +25,9 @@ class PlexCalls {
   /// Sets a callback that will be called before each request to add headers
   ///
   /// [headersCallback] - A function that returns a map of headers to add to each request
-  void setHeadersCallback(Future<Map<String, String>> Function() headersCallback) {
+  void setHeadersCallback(
+    Future<Map<String, String>> Function() headersCallback,
+  ) {
     PlexNetworking.instance.addHeaders = headersCallback;
   }
 
@@ -156,7 +160,7 @@ class PlexCalls {
         requestHeaders.addAll(standardHeaders);
       }
 
-      if (kDebugMode) print("DELETE Started: ${uri.toString()}");
+      if (kDebugMode) debugPrint("DELETE Started: ${uri.toString()}");
       final startTime = DateTime.now();
 
       if (body != null) {
@@ -166,14 +170,15 @@ class PlexCalls {
           body: jsonEncode(body),
         );
       } else {
-        response = await http.delete(
-          uri,
-          headers: requestHeaders,
-        );
+        response = await http.delete(uri, headers: requestHeaders);
       }
 
       final diffInMillis = DateTime.now().difference(startTime).inMilliseconds;
-      if (kDebugMode) print("DELETE Completed: ${response.statusCode}: ${uri.toString()} in ${diffInMillis}ms");
+      if (kDebugMode) {
+        debugPrint(
+          "DELETE Completed: ${response.statusCode}: ${uri.toString()} in ${diffInMillis}ms",
+        );
+      }
 
       // Parse response
       if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -183,14 +188,31 @@ class PlexCalls {
         } catch (e) {
           responseData = response.body;
         }
-        return PlexApiResult(true, response.statusCode, 'Success', responseData);
+        return PlexApiResult(
+          true,
+          response.statusCode,
+          'Success',
+          responseData,
+        );
       } else {
-        return PlexApiResult(false, response.statusCode, response.body.isEmpty ? response.reasonPhrase ?? 'Error' : response.body, null);
+        return PlexApiResult(
+          false,
+          response.statusCode,
+          response.body.isEmpty
+              ? response.reasonPhrase ?? 'Error'
+              : response.body,
+          null,
+        );
       }
     } catch (e) {
-      if (kDebugMode) print("DELETE Error: ${e.toString()}");
+      if (kDebugMode) debugPrint("DELETE Error: ${e.toString()}");
       if (e is SocketException) {
-        return PlexApiResult(false, 5002, 'Network Available But Unable To Connect With Server', null);
+        return PlexApiResult(
+          false,
+          5002,
+          'Network Available But Unable To Connect With Server',
+          null,
+        );
       }
       return PlexApiResult(false, 400, e.toString(), null);
     }
@@ -254,8 +276,17 @@ class PlexCalls {
   /// [onProgressUpdate] - Callback function to track download progress
   ///
   /// Returns a [Future] that completes when the download is finished
-  Future<void> downloadFile(String url, {required String filename, required Function(int downloaded, double? percentage, File? file) onProgressUpdate}) {
-    return PlexNetworking.instance.downloadFile(url, filename: filename, onProgressUpdate: onProgressUpdate);
+  Future<void> downloadFile(
+    String url, {
+    required String filename,
+    required Function(int downloaded, double? percentage, File? file)
+    onProgressUpdate,
+  }) {
+    return PlexNetworking.instance.downloadFile(
+      url,
+      filename: filename,
+      onProgressUpdate: onProgressUpdate,
+    );
   }
 
   /// Helper method to process the response from PlexNetworking

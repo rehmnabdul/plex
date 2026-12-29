@@ -5,14 +5,16 @@ import 'package:plex/plex_utils/plex_dimensions.dart';
 import 'package:plex/plex_utils/plex_routing.dart';
 import 'package:plex/plex_widgets/plex_form_field_widgets.dart';
 
+/// Camera barcode and QR scanner used by selection lists and form fields.
 class PlexScanner extends StatefulWidget {
   const PlexScanner({super.key});
 
   @override
-  _PlexScannerState createState() => _PlexScannerState();
+  PlexScannerState createState() => PlexScannerState();
 }
 
-class _PlexScannerState extends State<PlexScanner> {
+/// State for [PlexScanner], including the camera controller.
+class PlexScannerState extends State<PlexScanner> {
   MobileScannerController cameraController = MobileScannerController();
   final List<bool> _isSelected = [true, false];
 
@@ -53,12 +55,15 @@ class _PlexScannerState extends State<PlexScanner> {
                       const Text(
                         "Please use mobile application to scan QR codes",
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 18,
+                        ),
                       ),
                       Container(
                         constraints: const BoxConstraints(maxWidth: 300),
                         child: PlexFormFieldButton(
-                          properties:PlexFormFieldGeneric.title("Close"),
+                          properties: PlexFormFieldGeneric.title("Close"),
                           buttonClick: () {
                             Plex.back();
                           },
@@ -75,7 +80,10 @@ class _PlexScannerState extends State<PlexScanner> {
               right: 0,
               child: Container(
                 color: Color.fromRGBO(0, 0, 0, 50),
-                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16,
+                  horizontal: 12,
+                ),
                 child: Row(
                   children: [
                     IconButton(
@@ -114,10 +122,7 @@ class _PlexScannerState extends State<PlexScanner> {
                       }
                     });
                   },
-                  children: const [
-                    Icon(Icons.flash_off),
-                    Icon(Icons.flash_on),
-                  ],
+                  children: const [Icon(Icons.flash_off), Icon(Icons.flash_on)],
                 ),
               ),
           ],

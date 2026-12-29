@@ -39,7 +39,8 @@ class PlexThemeData extends ThemeExtension<PlexThemeData> {
     PlexThemeData? existing,
     PlexColorTokens? widgetColors,
   }) {
-    final PlexColorTokens colors = existing?.colors ??
+    final PlexColorTokens colors =
+        existing?.colors ??
         PlexColorTokens.resolve(
           brightness: brightness,
           seed: seed,
@@ -55,7 +56,9 @@ class PlexThemeData extends ThemeExtension<PlexThemeData> {
   }
 
   VisualDensity get visualDensity {
-    return density == PlexDensity.compact ? VisualDensity.compact : VisualDensity.standard;
+    return density == PlexDensity.compact
+        ? VisualDensity.compact
+        : VisualDensity.standard;
   }
 
   @override

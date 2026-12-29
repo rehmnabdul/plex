@@ -40,9 +40,7 @@ class PlexGanttDemoScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Plex Gantt Chart Demo'),
-      ),
+      appBar: AppBar(title: const Text('Plex Gantt Chart Demo')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -79,4 +77,4 @@ class PlexGanttDemoScreen extends StatelessWidget {
       ),
     );
   }
-} 
+}

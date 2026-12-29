@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
@@ -16,7 +15,9 @@ import 'package:plex/plex_widgets/plex_backgrounds/plex_background.dart';
 import 'package:plex/plex_widgets/plex_card.dart';
 import 'package:plex/plex_widgets/plex_card_glass.dart';
 import 'package:plex/plex_widgets/plex_form_field_widgets.dart';
+import 'package:plex/plex_widgets/plex_network_image.dart';
 
+/// Login callbacks and extra widgets for [PlexLoginScreen].
 class PlexLoginConfig {
   PlexLoginConfig({
     required this.onLogin,
@@ -44,9 +45,15 @@ class PlexLoginConfig {
   final String? username;
   final int? passwordMinLength;
   final int? passwordMaxLength;
-  final Future<PlexUser?> Function(BuildContext context, String email, String password) onLogin;
+  final Future<PlexUser?> Function(
+    BuildContext context,
+    String email,
+    String password,
+  )
+  onLogin;
   final Widget Function(BuildContext context)? additionalWidgetsTop;
-  final Widget Function(BuildContext context)? additionalWidgetsAboveLoginButton;
+  final Widget Function(BuildContext context)?
+  additionalWidgetsAboveLoginButton;
   final Widget Function(BuildContext context)? additionalWidgetsBottom;
   final PlexUser Function(Map<String, dynamic> userData) userFromJson;
 
@@ -54,6 +61,7 @@ class PlexLoginConfig {
   final Widget Function(BuildContext context)? createWidget;
 }
 
+/// Built-in login screen used when [PlexApp] authorization is enabled.
 class PlexLoginScreen extends PlexScreen {
   const PlexLoginScreen({
     super.key,
@@ -83,7 +91,10 @@ class _PlexLoginScreenState extends PlexState<PlexLoginScreen> {
     super.initState();
 
     if (PlexSp.instance.getString(PlexSp.loggedInUser) != null) {
-      Future.delayed(const Duration(milliseconds: 100), () => Plex.offAndToNamed(PlexRoutesPaths.homePath));
+      Future.delayed(
+        const Duration(milliseconds: 100),
+        () => Plex.offAndToNamed(PlexRoutesPaths.homePath),
+      );
       return;
     }
 
@@ -98,7 +109,7 @@ class _PlexLoginScreenState extends PlexState<PlexLoginScreen> {
     }
   }
 
-  _loginAction() async {
+  Future<void> _loginAction() async {
     var username = usernameController.text.trim();
     if (username.isEmpty) {
       usernameErrorController.setValue("Username can't be empty");
@@ -127,102 +138,124 @@ class _PlexLoginScreenState extends PlexState<PlexLoginScreen> {
             spaceMedium(),
             Center(
               child: Container(
-                constraints: const BoxConstraints(
-                  maxWidth: 350,
-                ),
-                child: createWidget(
-                  () {
-                    var loginWidget = Padding(
-                      padding: const EdgeInsets.all(PlexDim.medium),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (widget.loginConfig.additionalWidgetsTop != null) ...{
-                            widget.loginConfig.additionalWidgetsTop!.call(context),
-                          },
-                          SizedBox(
-                            height: 100,
-                            child: PlexApp.app.getLogo(context),
+                constraints: const BoxConstraints(maxWidth: 350),
+                child: createWidget(() {
+                  var loginWidget = Padding(
+                    padding: const EdgeInsets.all(PlexDim.medium),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (widget.loginConfig.additionalWidgetsTop !=
+                            null) ...{
+                          widget.loginConfig.additionalWidgetsTop!.call(
+                            context,
                           ),
-                          spaceMedium(),
-                          PlexFormFieldInput(
-                            properties: const PlexFormFieldGeneric.title("Username / Email"),
-                            inputHint: "Enter Your Email or Username",
-                            inputController: usernameController,
-                            errorController: usernameErrorController,
+                        },
+                        SizedBox(
+                          height: 100,
+                          child: PlexApp.app.getLogo(context),
+                        ),
+                        spaceMedium(),
+                        PlexFormFieldInput(
+                          properties: const PlexFormFieldGeneric.title(
+                            "Username / Email",
                           ),
-                          PlexFormFieldInput(
-                            properties: const PlexFormFieldGeneric.title("Password"),
-                            inputHint: "Enter Your Password",
-                            inputController: passController,
-                            errorController: passErrorController,
-                            isPassword: true,
-                            maxInputLength: widget.loginConfig.passwordMaxLength,
-                            inputOnSubmit: (value) => _loginAction(),
+                          inputHint: "Enter Your Email or Username",
+                          inputController: usernameController,
+                          errorController: usernameErrorController,
+                        ),
+                        PlexFormFieldInput(
+                          properties: const PlexFormFieldGeneric.title(
+                            "Password",
                           ),
-                          Padding(
-                            padding: const EdgeInsets.only(left: PlexDim.medium, right: PlexDim.small),
-                            child: Row(
-                              children: [
-                                const Expanded(child: Text("Remember User")),
-                                spaceMedium(),
-                                PlexWidget<bool>(
-                                  controller: rememberUserController,
-                                  createWidget: (context, data) {
-                                    return Checkbox(
-                                      value: data,
-                                      onChanged: (value) {
-                                        rememberUserController.setValue(value);
-                                      },
-                                    );
-                                  },
-                                )
-                              ],
-                            ),
+                          inputHint: "Enter Your Password",
+                          inputController: passController,
+                          errorController: passErrorController,
+                          isPassword: true,
+                          maxInputLength: widget.loginConfig.passwordMaxLength,
+                          inputOnSubmit: (value) => _loginAction(),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            left: PlexDim.medium,
+                            right: PlexDim.small,
                           ),
-                          if (widget.loginConfig.additionalWidgetsAboveLoginButton != null) ...{
-                            widget.loginConfig.additionalWidgetsAboveLoginButton!.call(context),
-                          },
-                          PlexFormFieldButton(
-                            properties: PlexFormFieldGeneric(title: "Login", useMargin: false),
-                            buttonIcon: const Icon(Icons.login),
-                            buttonClick: () => _loginAction(),
+                          child: Row(
+                            children: [
+                              const Expanded(child: Text("Remember User")),
+                              spaceMedium(),
+                              PlexWidget<bool>(
+                                controller: rememberUserController,
+                                createWidget: (context, data) {
+                                  return Checkbox(
+                                    value: data,
+                                    onChanged: (value) {
+                                      rememberUserController.setValue(value);
+                                    },
+                                  );
+                                },
+                              ),
+                            ],
                           ),
-                          if (_getRecentLogins().isNotEmpty) ...{
-                            Row(
-                              children: [
-                                spaceMedium(),
-                                const Text("Recent Logins", style: TextStyle(fontWeight: FontWeight.bold)),
-                              ],
-                            ),
-                            spaceSmall(),
-                            Wrap(
-                              alignment: WrapAlignment.center,
-                              spacing: PlexDim.small,
-                              runSpacing: PlexDim.small,
-                              children: [
-                                ..._getRecentLogins().map((e) => _getRecentLoginWidget(e)),
-                              ],
-                            ),
-                            spaceSmall(),
-                          },
-                          if (widget.loginConfig.additionalWidgetsBottom != null) ...{
-                            widget.loginConfig.additionalWidgetsBottom!.call(context),
-                          },
+                        ),
+                        if (widget
+                                .loginConfig
+                                .additionalWidgetsAboveLoginButton !=
+                            null) ...{
+                          widget.loginConfig.additionalWidgetsAboveLoginButton!
+                              .call(context),
+                        },
+                        PlexFormFieldButton(
+                          properties: PlexFormFieldGeneric(
+                            title: "Login",
+                            useMargin: false,
+                          ),
+                          buttonIcon: const Icon(Icons.login),
+                          buttonClick: () => _loginAction(),
+                        ),
+                        if (_getRecentLogins().isNotEmpty) ...{
+                          Row(
+                            children: [
+                              spaceMedium(),
+                              const Text(
+                                "Recent Logins",
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
                           spaceSmall(),
-                          if (PlexApp.app.appInfo.versionName != null) ...[
-                            Text("Version: ${PlexApp.app.appInfo.versionName}"),
-                          ],
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: PlexDim.small,
+                            runSpacing: PlexDim.small,
+                            children: [
+                              ..._getRecentLogins().map(
+                                (e) => _getRecentLoginWidget(e),
+                              ),
+                            ],
+                          ),
+                          spaceSmall(),
+                        },
+                        if (widget.loginConfig.additionalWidgetsBottom !=
+                            null) ...{
+                          widget.loginConfig.additionalWidgetsBottom!.call(
+                            context,
+                          ),
+                        },
+                        spaceSmall(),
+                        if (PlexApp.app.appInfo.versionName != null) ...[
+                          Text("Version: ${PlexApp.app.appInfo.versionName}"),
                         ],
-                      ),
-                    );
+                      ],
+                    ),
+                  );
 
-                    if (widget.useBackground && widget.backgroundType == PlexBackgroundType.neoGlass) {
-                      return PlexCardGlassEffect(child: loginWidget);
-                    }
-                    return PlexCard(child: loginWidget);
-                  },
-                ).scaleAnim(),
+                  if (widget.useBackground &&
+                      widget.backgroundType == PlexBackgroundType.neoGlass) {
+                    return PlexCardGlassEffect(child: loginWidget);
+                  }
+                  return PlexCard(child: loginWidget);
+                }).scaleAnim(),
               ),
             ),
             spaceMedium(),
@@ -242,7 +275,11 @@ class _PlexLoginScreenState extends PlexState<PlexLoginScreen> {
       if (rememberUserController.data == true) {
         rememberUser(result, username, passController.text.toString());
       }
-      Plex.offAndToNamed(PlexApp.app.dashboardConfig != null ? PlexRoutesPaths.homePath : PlexApp.app.appInfo.initialRoute);
+      Plex.offAndToNamed(
+        PlexApp.app.dashboardConfig != null
+            ? PlexRoutesPaths.homePath
+            : PlexApp.app.appInfo.initialRoute,
+      );
     }
   }
 
@@ -269,9 +306,16 @@ class _PlexLoginScreenState extends PlexState<PlexLoginScreen> {
   }
 
   void rememberUser(PlexUser plexUser, String username, String password) {
-    var rememberedUsers = PlexSp.instance.getList(PlexSp.rememberUsers) ?? List.empty(growable: true);
-    if (rememberedUsers.firstWhereOrNull((e) => getUserProperty(e, 0) == username) == null) {
-      rememberedUsers.add("$username|$password|${plexUser.getLoggedInFullName()}|${plexUser.getInitials()}|${plexUser.getPictureUrl() ?? ""}");
+    var rememberedUsers =
+        PlexSp.instance.getList(PlexSp.rememberUsers) ??
+        List.empty(growable: true);
+    if (rememberedUsers.firstWhereOrNull(
+          (e) => getUserProperty(e, 0) == username,
+        ) ==
+        null) {
+      rememberedUsers.add(
+        "$username|$password|${plexUser.getLoggedInFullName()}|${plexUser.getInitials()}|${plexUser.getPictureUrl() ?? ""}",
+      );
       if (rememberedUsers.length > 3) {
         rememberedUsers = rememberedUsers.sublist(rememberedUsers.length - 3);
       }
@@ -283,108 +327,130 @@ class _PlexLoginScreenState extends PlexState<PlexLoginScreen> {
     return PlexSp.instance.getList(PlexSp.rememberUsers) ?? List.empty();
   }
 
-  _deleteRecentLogins(String e) {
+  void _deleteRecentLogins(String e) {
     var users = PlexSp.instance.getList(PlexSp.rememberUsers) ?? List.empty();
     users.remove(e);
     PlexSp.instance.setList(PlexSp.rememberUsers, users);
   }
 
-  _getRecentLoginWidget(String e) {
-    return Row(children: [
-      Center(
-        child: SizedBox(
-          width: 40,
-          height: 40,
-          child: Tooltip(
-            message: getUserProperty(e, 2),
-            child: Container(
-              decoration: BoxDecoration(
-                color: PlexTheme.getActiveTheme(context).colorScheme.secondary,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              clipBehavior: Clip.hardEdge,
-              child: getUserProperty(e, 4) != "N/A" && getUserProperty(e, 4) != ""
-                  ? CachedNetworkImage(
-                      imageUrl: getUserProperty(e, 4),
-                      progressIndicatorBuilder: (context, url, downloadProgress) {
-                        debugPrint(downloadProgress.progress.toString());
-                        return Stack(
-                          children: [
-                            Center(
-                              child: Text(
-                                getUserProperty(e, 3),
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: PlexFontSize.normal),
-                              ),
+  Widget _getRecentLoginWidget(String e) {
+    return Row(
+      children: [
+        Center(
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Tooltip(
+              message: getUserProperty(e, 2),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: PlexTheme.getActiveTheme(context)
+                      .colorScheme
+                      .secondary,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                clipBehavior: Clip.hardEdge,
+                child:
+                    getUserProperty(e, 4) != "N/A" &&
+                        getUserProperty(e, 4) != ""
+                    ? PlexNetworkImage(
+                        imageUrl: getUserProperty(e, 4),
+                        progressIndicatorBuilder:
+                            (context, url, downloadProgress) {
+                              debugPrint(downloadProgress.progress.toString());
+                              return Stack(
+                                children: [
+                                  Center(
+                                    child: Text(
+                                      getUserProperty(e, 3),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: PlexFontSize.normal,
+                                      ),
+                                    ),
+                                  ),
+                                  Center(
+                                    child: CircularProgressIndicator(
+                                      color: Colors.yellowAccent,
+                                      value: downloadProgress.totalSize == null
+                                          ? null
+                                          : downloadProgress.downloaded /
+                                                downloadProgress.totalSize!,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                        errorWidget: (context, url, error) => Center(
+                          child: Text(
+                            getUserProperty(e, 3),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: PlexFontSize.normal,
                             ),
-                            Center(
-                              child: CircularProgressIndicator(
-                                color: Colors.yellowAccent,
-                                value: downloadProgress.totalSize == null ? null : downloadProgress.downloaded / downloadProgress.totalSize!,
-                              ),
-                            )
-                          ],
-                        );
-                      },
-                      errorWidget: (context, url, error) => Center(
+                          ),
+                        ),
+                      )
+                    : Center(
                         child: Text(
                           getUserProperty(e, 3),
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: PlexFontSize.normal),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: PlexFontSize.smallest,
+                          ),
                         ),
                       ),
-                    )
-                  : Center(
-                      child: Text(
-                        getUserProperty(e, 3),
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: PlexFontSize.smallest),
-                      ),
-                    ),
+              ),
             ),
           ),
         ),
-      ),
-      spaceSmall(),
-      Expanded(child: Text(getUserProperty(e, 0))),
-      FilledButton.tonalIcon(
-        onPressed: () {
-          _login(getUserProperty(e, 0), getUserProperty(e, 1));
-        },
-        icon: const Icon(Icons.login),
-        label: const Text("Login"),
-      ),
-      IconButton(
-        iconSize: 20,
-        onPressed: () {
-          showDialog(
-            context: context,
-            builder: (BuildContext context) {
-              return AlertDialog(
-                title: const Text('Confirmation'),
-                content: const Text('Are you sure you want to delete?'),
-                actions: [
-                  TextButton(
-                    child: const Text(
-                      'Delete',
-                      style: TextStyle(color: Colors.red),
+        spaceSmall(),
+        Expanded(child: Text(getUserProperty(e, 0))),
+        FilledButton.tonalIcon(
+          onPressed: () {
+            _login(getUserProperty(e, 0), getUserProperty(e, 1));
+          },
+          icon: const Icon(Icons.login),
+          label: const Text("Login"),
+        ),
+        IconButton(
+          iconSize: 20,
+          onPressed: () {
+            showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return AlertDialog(
+                  title: const Text('Confirmation'),
+                  content: const Text('Are you sure you want to delete?'),
+                  actions: [
+                    TextButton(
+                      child: const Text(
+                        'Delete',
+                        style: TextStyle(color: Colors.red),
+                      ),
+                      onPressed: () {
+                        Plex.back();
+                        _deleteRecentLogins(e);
+                        setState(() {});
+                      },
                     ),
-                    onPressed: () {
-                      Plex.back();
-                      _deleteRecentLogins(e);
-                      setState(() {});
-                    },
-                  ),
-                  TextButton(
-                    child: const Text('Cancel'),
-                    onPressed: () {
-                      Plex.back();
-                    },
-                  ),
-                ],
-              );
-            },
-          );
-        },
-        icon: const Icon(Icons.delete),
-      ),
-    ]);
+                    TextButton(
+                      child: const Text('Cancel'),
+                      onPressed: () {
+                        Plex.back();
+                      },
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+          icon: const Icon(Icons.delete),
+        ),
+      ],
+    );
   }
 }

@@ -2,22 +2,26 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+/// Animated three-arc loading indicator.
 class PlexLoaderV1 extends StatefulWidget {
   final Color color1;
   final Color color2;
   final Color color3;
 
-  const PlexLoaderV1(
-      {super.key,
-      this.color1 = Colors.deepOrangeAccent,
-      this.color2 = Colors.yellow,
-      this.color3 = Colors.lightGreen});
+  const PlexLoaderV1({
+    super.key,
+    this.color1 = Colors.deepOrangeAccent,
+    this.color2 = Colors.yellow,
+    this.color3 = Colors.lightGreen,
+  });
 
   @override
   PlexLoaderV1State createState() => PlexLoaderV1State();
 }
 
-class PlexLoaderV1State extends State<PlexLoaderV1> with TickerProviderStateMixin {
+/// State for [PlexLoaderV1].
+class PlexLoaderV1State extends State<PlexLoaderV1>
+    with TickerProviderStateMixin {
   late Animation<double> animation1;
   late Animation<double> animation2;
   late Animation<double> animation3;
@@ -30,25 +34,40 @@ class PlexLoaderV1State extends State<PlexLoaderV1> with TickerProviderStateMixi
     super.initState();
 
     controller1 = AnimationController(
-        duration: const Duration(milliseconds: 1200), vsync: this);
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
 
     controller2 = AnimationController(
-        duration: const Duration(milliseconds: 900), vsync: this);
+      duration: const Duration(milliseconds: 900),
+      vsync: this,
+    );
 
     controller3 = AnimationController(
-        duration: const Duration(milliseconds: 2000), vsync: this);
+      duration: const Duration(milliseconds: 2000),
+      vsync: this,
+    );
 
-    animation1 = Tween<double>(begin: 0.0, end: 1.0).animate(CurvedAnimation(
+    animation1 = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
         parent: controller1,
-        curve: const Interval(0.0, 1.0, curve: Curves.linear)));
+        curve: const Interval(0.0, 1.0, curve: Curves.linear),
+      ),
+    );
 
-    animation2 = Tween<double>(begin: -1.0, end: 0.0).animate(CurvedAnimation(
+    animation2 = Tween<double>(begin: -1.0, end: 0.0).animate(
+      CurvedAnimation(
         parent: controller2,
-        curve: const Interval(0.0, 1.0, curve: Curves.easeIn)));
+        curve: const Interval(0.0, 1.0, curve: Curves.easeIn),
+      ),
+    );
 
-    animation3 = Tween<double>(begin: 0.0, end: 1.0).animate(CurvedAnimation(
+    animation3 = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
         parent: controller3,
-        curve: const Interval(0.0, 1.0, curve: Curves.decelerate)));
+        curve: const Interval(0.0, 1.0, curve: Curves.decelerate),
+      ),
+    );
 
     controller1.repeat();
     controller2.repeat();
@@ -64,32 +83,23 @@ class PlexLoaderV1State extends State<PlexLoaderV1> with TickerProviderStateMixi
             turns: animation1,
             child: CustomPaint(
               painter: Arc1Painter(widget.color1),
-              child: const SizedBox(
-                width: 50.0,
-                height: 50.0,
-              ),
+              child: const SizedBox(width: 50.0, height: 50.0),
             ),
           ),
           RotationTransition(
             turns: animation2,
             child: CustomPaint(
               painter: Arc2Painter(widget.color2),
-              child: const SizedBox(
-                width: 50.0,
-                height: 50.0,
-              ),
+              child: const SizedBox(width: 50.0, height: 50.0),
             ),
           ),
           RotationTransition(
             turns: animation3,
             child: CustomPaint(
               painter: Arc3Painter(widget.color3),
-              child: const SizedBox(
-                width: 50.0,
-                height: 50.0,
-              ),
+              child: const SizedBox(width: 50.0, height: 50.0),
             ),
-          )
+          ),
         ],
       ),
     );
@@ -104,6 +114,7 @@ class PlexLoaderV1State extends State<PlexLoaderV1> with TickerProviderStateMixi
   }
 }
 
+/// Painter for the first arc of [PlexLoaderV1].
 class Arc1Painter extends CustomPainter {
   final Color color;
 
@@ -130,6 +141,7 @@ class Arc1Painter extends CustomPainter {
   }
 }
 
+/// Painter for the second arc of [PlexLoaderV1].
 class Arc2Painter extends CustomPainter {
   final Color color;
 
@@ -144,10 +156,11 @@ class Arc2Painter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     Rect rect2 = Rect.fromLTWH(
-        0.0 + (0.2 * size.width) / 2,
-        0.0 + (0.2 * size.height) / 2,
-        size.width - 0.2 * size.width,
-        size.height - 0.2 * size.height);
+      0.0 + (0.2 * size.width) / 2,
+      0.0 + (0.2 * size.height) / 2,
+      size.width - 0.2 * size.width,
+      size.height - 0.2 * size.height,
+    );
 
     canvas.drawArc(rect2, 0.0, 0.5 * pi, false, p2);
     canvas.drawArc(rect2, 0.8 * pi, 0.6 * pi, false, p2);
@@ -160,6 +173,7 @@ class Arc2Painter extends CustomPainter {
   }
 }
 
+/// Painter for the third arc of [PlexLoaderV1].
 class Arc3Painter extends CustomPainter {
   final Color color;
 
@@ -174,10 +188,11 @@ class Arc3Painter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     Rect rect3 = Rect.fromLTWH(
-        0.0 + (0.4 * size.width) / 2,
-        0.0 + (0.4 * size.height) / 2,
-        size.width - 0.4 * size.width,
-        size.height - 0.4 * size.height);
+      0.0 + (0.4 * size.width) / 2,
+      0.0 + (0.4 * size.height) / 2,
+      size.width - 0.4 * size.width,
+      size.height - 0.4 * size.height,
+    );
 
     canvas.drawArc(rect3, 0.0, 0.9 * pi, false, p3);
     canvas.drawArc(rect3, 1.1 * pi, 0.8 * pi, false, p3);

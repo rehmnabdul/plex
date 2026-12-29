@@ -9,6 +9,7 @@ import 'package:plex/plex_widgets/loading/plex_loader_v2.dart';
 import 'package:plex/plex_widgets/loading/plex_loading_enum.dart';
 import 'package:plex/plex_widgets/plex_backgrounds/plex_background.dart';
 
+/// Base screen with loading, messaging, and Plex lifecycle helpers.
 abstract class PlexScreen extends StatefulWidget {
   const PlexScreen({
     super.key,
@@ -22,6 +23,7 @@ abstract class PlexScreen extends StatefulWidget {
   final PlexBackgroundType backgroundType;
 }
 
+/// State for [PlexScreen] with loading, messaging, and async helpers.
 abstract class PlexState<T extends PlexScreen> extends State<T> {
   final GlobalKey<ScaffoldState> key = GlobalKey();
   final _loadingController = PlexWidgetController();
@@ -32,7 +34,7 @@ abstract class PlexState<T extends PlexScreen> extends State<T> {
   var largeScreen = false;
   var extLargeScreen = false;
 
-  getArguments<AT>() {
+  AT getArguments<AT>() {
     var args = ModalRoute.of(context)!.settings.arguments as AT;
     return args;
   }
@@ -43,26 +45,22 @@ abstract class PlexState<T extends PlexScreen> extends State<T> {
     super.setState(fn);
   }
 
-  @Deprecated("Use context.showMessage() or context.showMessageDelayed() instead which has more options and customizations available")
-  toast(
-    String message, {
-    String title = "Message",
-  }) {
+  @Deprecated(
+    "Use context.showMessage() or context.showMessageDelayed() instead which has more options and customizations available",
+  )
+  void toast(String message, {String title = "Message"}) {
     if (!mounted) return;
     if (message.length > 1000) message = "${message.substring(0, 1000)}...";
     context.showSnackBar(message);
   }
 
-  @Deprecated("Use context.showMessage() or context.showMessageDelayed() instead which has more options and customizations available")
-  toastDelayed(
-    String message,
-  ) async {
-    return Future.delayed(
-      const Duration(milliseconds: 100),
-      () {
-        toast(message);
-      },
-    );
+  @Deprecated(
+    "Use context.showMessage() or context.showMessageDelayed() instead which has more options and customizations available",
+  )
+  Future<void> toastDelayed(String message) async {
+    return Future.delayed(const Duration(milliseconds: 100), () {
+      toast(message);
+    });
   }
 
   PlexLoadingEnum loadingType() => PlexLoadingEnum.version2;
@@ -79,11 +77,15 @@ abstract class PlexState<T extends PlexScreen> extends State<T> {
           createWidget(() {
             if (getNoOfTabs() > 0) {
               if (getTabBar() == null) {
-                throw Exception("Please override following methods:\n1. getTabBar()\n2. buildBody() must return TabBarView");
+                throw Exception(
+                  "Please override following methods:\n1. getTabBar()\n2. buildBody() must return TabBarView",
+                );
               }
               var body = buildBody();
               if (body is! TabBarView) {
-                throw Exception("buildBody() must return TabBarView if getTabBar() > 0");
+                throw Exception(
+                  "buildBody() must return TabBarView if getTabBar() > 0",
+                );
               }
               return DefaultTabController(
                 length: getNoOfTabs(),
@@ -106,13 +108,15 @@ abstract class PlexState<T extends PlexScreen> extends State<T> {
                 return Container(
                   color: const Color(0x80000000),
                   child: Center(
-                    child: loadingType() == PlexLoadingEnum.version1 ? const PlexLoaderV1() : const PlexLoaderV2(),
+                    child: loadingType() == PlexLoadingEnum.version1
+                        ? const PlexLoaderV1()
+                        : const PlexLoaderV2(),
                   ),
                 );
               }
               return Container();
             },
-          )
+          ),
         ],
       ),
     );
@@ -168,13 +172,13 @@ abstract class PlexState<T extends PlexScreen> extends State<T> {
 
   bool isLoading() => _loadingCount > 0;
 
-  showLoading() {
+  void showLoading() {
     _loadingCount++;
     if (!mounted) return;
     _loadingController.setValue(_loadingCount > 0);
   }
 
-  hideLoading({bool force = false}) {
+  void hideLoading({bool force = false}) {
     if (force) _loadingCount = 0;
     if (_loadingCount > 0) _loadingCount--;
     if (!mounted) return;

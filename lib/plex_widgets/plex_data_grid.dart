@@ -9,24 +9,14 @@ import 'package:plex/plex_widgets/plex_form_field_widgets.dart';
 import 'package:plex/plex_widgets/plex_icon_button.dart';
 
 /// Row selection behavior for [PlexDataGrid].
-enum PlexDataGridSelectionMode {
-  none,
-  single,
-  multiple,
-}
+enum PlexDataGridSelectionMode { none, single, multiple }
 
 /// Sort direction applied to a [PlexDataGrid] column.
-enum PlexDataGridSortDirection {
-  ascending,
-  descending,
-}
+enum PlexDataGridSortDirection { ascending, descending }
 
 /// Active sort state for [PlexDataGrid].
 class PlexDataGridSort {
-  const PlexDataGridSort({
-    required this.columnId,
-    required this.direction,
-  });
+  const PlexDataGridSort({required this.columnId, required this.direction});
 
   final String columnId;
   final PlexDataGridSortDirection direction;
@@ -104,8 +94,8 @@ enum PlexDataGridRowSizeMode {
 
 /// Column model for [PlexDataGrid].
 ///
-/// [value] is the cell/sort/search accessor. Optional [cell] replaces the
-/// default text rendering for that column. Optional [cellStyle] styles the
+/// [value] is the cell/sort/search accessor. Optional `cell` replaces the
+/// default text rendering for that column. Optional `cellStyle` styles the
 /// default text cell and overrides [PlexDataGrid.rowStyle] field-by-field.
 ///
 /// Auto-fit widths ([PlexDataGridColumnSizeMode.auto], `.header`, `.cells`)
@@ -179,7 +169,7 @@ class PlexDataGridColumn<T> {
 
   /// When true and [PlexDataGrid.onCellEdited] or
   /// [PlexDataGrid.applyCellEdit] is set, default text cells can be edited.
-  /// Custom [cell] widgets are not replaced.
+  /// Custom `cell` widgets are not replaced.
   final bool editable;
 }
 
@@ -373,16 +363,20 @@ class PlexDataGridSizer {
       }
     }
 
-    double used = (selectable ? selectColumnWidth : 0) +
+    double used =
+        (selectable ? selectColumnWidth : 0) +
         colWidths.fold<double>(0, (double s, double w) => s + w);
-    double leftover =
-        viewportWidth.isFinite ? math.max(0.0, viewportWidth - used) : 0.0;
+    double leftover = viewportWidth.isFinite
+        ? math.max(0.0, viewportWidth - used)
+        : 0.0;
     if (leftover > 0) {
       _distribute(fillIdx, colWidths, maxes, flexes, leftover);
-      used = (selectable ? selectColumnWidth : 0) +
+      used =
+          (selectable ? selectColumnWidth : 0) +
           colWidths.fold<double>(0, (double s, double w) => s + w);
-      leftover =
-          viewportWidth.isFinite ? math.max(0.0, viewportWidth - used) : 0.0;
+      leftover = viewportWidth.isFinite
+          ? math.max(0.0, viewportWidth - used)
+          : 0.0;
       if (leftover > 0 && lastFillIdx.isNotEmpty) {
         _distribute(
           <int>[lastFillIdx.last],
@@ -393,10 +387,7 @@ class PlexDataGridSizer {
         );
       }
     }
-    return <double>[
-      if (selectable) selectColumnWidth,
-      ...colWidths,
-    ];
+    return <double>[if (selectable) selectColumnWidth, ...colWidths];
   }
 
   /// Data-row height: density when every column is [PlexDataGridRowSizeMode.fixed],
@@ -421,8 +412,7 @@ class PlexDataGridSizer {
         continue;
       }
       anyAuto = true;
-      final PlexDataGridCellStyle? merged =
-          _mergedStyle(column, row, rowStyle);
+      final PlexDataGridCellStyle? merged = _mergedStyle(column, row, rowStyle);
       final String text = column.value(row)?.toString() ?? '';
       final double maxW = math.max(0.0, colW - horizontalPadding);
       height = math.max(
@@ -454,7 +444,8 @@ class PlexDataGridSizer {
     int widthIndex = selectable ? 1 : 0;
     for (final PlexDataGridColumn<T> column in columns) {
       final double colW = columnWidths[widthIndex++];
-      final double extra = (column.sortable ? sortIconExtra : 0) +
+      final double extra =
+          (column.sortable ? sortIconExtra : 0) +
           (column.groupable ? groupIconExtra : 0);
       final double maxW = math.max(0.0, colW - horizontalPadding - extra);
       height = math.max(
@@ -491,8 +482,7 @@ class PlexDataGridSizer {
   ) {
     double maxW = 0;
     for (final T row in pageRows) {
-      final PlexDataGridCellStyle? merged =
-          _mergedStyle(column, row, rowStyle);
+      final PlexDataGridCellStyle? merged = _mergedStyle(column, row, rowStyle);
       final String text = column.value(row)?.toString() ?? '';
       maxW = math.max(
         maxW,
@@ -523,8 +513,7 @@ class PlexDataGridSizer {
     PlexDataGridColumn<T> column, {
     required bool autoCaps,
   }) {
-    final double minW =
-        column.minWidth ?? (autoCaps ? defaultMinWidth : 0);
+    final double minW = column.minWidth ?? (autoCaps ? defaultMinWidth : 0);
     final double maxW =
         column.maxWidth ?? (autoCaps ? defaultMaxWidth : double.infinity);
     if (maxW < minW) return minW;
@@ -542,8 +531,10 @@ class PlexDataGridSizer {
     final List<int> growing = List<int>.from(indices);
     double remaining = leftover;
     while (remaining > 0.01 && growing.isNotEmpty) {
-      final double flexSum =
-          growing.fold<double>(0, (double s, int i) => s + flexes[i]);
+      final double flexSum = growing.fold<double>(
+        0,
+        (double s, int i) => s + flexes[i],
+      );
       if (flexSum <= 0) break;
       final double perFlex = remaining / flexSum;
       double used = 0;
@@ -579,7 +570,7 @@ class PlexDataGridSizer {
     final Object key = Object.hash(
       text,
       fontSize,
-      fontWeight?.index,
+      fontWeight?.value,
       letterSpacing,
       tabular,
       maxWidth,
@@ -691,14 +682,14 @@ typedef PlexDataGridGroupSummaryBuilder<T> = Widget? Function(
 /// Flattened body line: a group header, summary, or a data row.
 class PlexDataGridLine<T> {
   const PlexDataGridLine.data(this.row)
-      : isGroup = false,
-        isSummary = false,
-        groupKey = null,
-        groupCaption = null,
-        groupCount = null,
-        groupExpanded = false,
-        groupDepth = 0,
-        group = null;
+    : isGroup = false,
+      isSummary = false,
+      groupKey = null,
+      groupCaption = null,
+      groupCount = null,
+      groupExpanded = false,
+      groupDepth = 0,
+      group = null;
 
   const PlexDataGridLine.group({
     required this.groupKey,
@@ -707,20 +698,20 @@ class PlexDataGridLine<T> {
     required this.groupExpanded,
     this.groupDepth = 0,
     this.group,
-  })  : isGroup = true,
-        isSummary = false,
-        row = null;
+  }) : isGroup = true,
+       isSummary = false,
+       row = null;
 
   const PlexDataGridLine.summary({
     required this.groupKey,
     this.groupDepth = 0,
     this.group,
-  })  : isGroup = false,
-        isSummary = true,
-        row = null,
-        groupCaption = null,
-        groupCount = null,
-        groupExpanded = false;
+  }) : isGroup = false,
+       isSummary = true,
+       row = null,
+       groupCaption = null,
+       groupCount = null,
+       groupExpanded = false;
 
   final bool isGroup;
   final bool isSummary;
@@ -777,8 +768,9 @@ class PlexDataGridEngine {
     return rows.where((T row) {
       for (final PlexDataGridColumnFilter filter in filters.values) {
         if (filter.query.trim().isEmpty) continue;
-        final int columnIndex = columns
-            .indexWhere((PlexDataGridColumn<T> c) => c.id == filter.columnId);
+        final int columnIndex = columns.indexWhere(
+          (PlexDataGridColumn<T> c) => c.id == filter.columnId,
+        );
         if (columnIndex < 0) continue;
         final PlexDataGridColumn<T> column = columns[columnIndex];
         if (!column.filterable) continue;
@@ -799,8 +791,9 @@ class PlexDataGridEngine {
   ) {
     final List<T> copy = List<T>.from(rows);
     if (sort == null) return copy;
-    final int columnIndex =
-        columns.indexWhere((PlexDataGridColumn<T> c) => c.id == sort.columnId);
+    final int columnIndex = columns.indexWhere(
+      (PlexDataGridColumn<T> c) => c.id == sort.columnId,
+    );
     if (columnIndex < 0) return copy;
     final PlexDataGridColumn<T> column = columns[columnIndex];
     copy.sort((T a, T b) {
@@ -832,7 +825,7 @@ class PlexDataGridEngine {
               ? cellNum > queryNum
               : cellNum < queryNum;
         }
-        final Object? rhs = queryNum ?? needle;
+        final Object rhs = queryNum ?? needle;
         final int compared = compareValues(raw, rhs);
         return match == PlexDataGridFilterMatch.greaterThan
             ? compared > 0
@@ -848,8 +841,12 @@ class PlexDataGridEngine {
     int depth = 0,
     String parentKey = '',
   }) {
-    return groupBy(rows, <PlexDataGridColumn<T>>[column],
-        depth: depth, parentKey: parentKey);
+    return groupBy(
+      rows,
+      <PlexDataGridColumn<T>>[column],
+      depth: depth,
+      parentKey: parentKey,
+    );
   }
 
   /// Nested grouping. [columns] order is nest order (first id is the outer group).
@@ -877,8 +874,9 @@ class PlexDataGridEngine {
       for (final String key in order)
         () {
           final List<T> leafRows = buckets[key]!;
-          final String groupKey =
-              parentKey.isEmpty ? key : '$parentKey/${column.id}:$key';
+          final String groupKey = parentKey.isEmpty
+              ? key
+              : '$parentKey/${column.id}:$key';
           return PlexDataGridGroup<T>(
             key: groupKey,
             columnId: column.id,
@@ -936,10 +934,7 @@ class PlexDataGridEngine {
         cells.add(PlexDataGridSummaryCell(columnId: column.id, text: text));
       } else if (!wroteCount) {
         cells.add(
-          PlexDataGridSummaryCell(
-            columnId: column.id,
-            text: '$count items',
-          ),
+          PlexDataGridSummaryCell(columnId: column.id, text: '$count items'),
         );
         wroteCount = true;
       }
@@ -1010,7 +1005,9 @@ class PlexDataGridEngine {
 
   static String csv<T>(List<PlexDataGridColumn<T>> columns, List<T> rows) {
     return PlexPrinter.buildCsv(
-        exportHeaders(columns), exportMatrix(columns, rows));
+      exportHeaders(columns),
+      exportMatrix(columns, rows),
+    );
   }
 }
 
@@ -1026,7 +1023,7 @@ class PlexDataGridEngine {
 /// Optional [PlexDataGridColumn.cell] replaces default text with any widget
 /// (buttons, badges). Sort, filter, and export still use
 /// [PlexDataGridColumn.value]. [rowStyle] and [PlexDataGridColumn.cellStyle]
-/// style default text cells; [cellStyle] wins per column. Conditions are
+/// style default text cells; `cellStyle` wins per column. Conditions are
 /// ordinary Dart in those callbacks (`if (row.status == 'late')`).
 class PlexDataGrid<T> extends StatefulWidget {
   const PlexDataGrid({
@@ -1139,7 +1136,11 @@ class PlexDataGrid<T> extends StatefulWidget {
 
   /// Caption for a group header. Defaults to `"key (count)"`.
   final String Function(
-      Object? key, List<T> rows, PlexDataGridColumn<T> column)? groupCaption;
+    Object? key,
+    List<T> rows,
+    PlexDataGridColumn<T> column,
+  )?
+  groupCaption;
 
   /// Called with the full grouping column-id list. Empty list means no grouping.
   final ValueChanged<List<String>>? onGroupChanged;
@@ -1237,8 +1238,12 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
     _groupByColumnIds = _resolveGroupByColumnIds();
     _showGroupSummaries = widget.showGroupSummaries;
     _workingRows = List<T>.from(widget.rows);
-    _frozenVertical.addListener(() => _syncVertical(_frozenVertical, _scrollVertical));
-    _scrollVertical.addListener(() => _syncVertical(_scrollVertical, _frozenVertical));
+    _frozenVertical.addListener(
+      () => _syncVertical(_frozenVertical, _scrollVertical),
+    );
+    _scrollVertical.addListener(
+      () => _syncVertical(_scrollVertical, _frozenVertical),
+    );
   }
 
   void _syncVertical(ScrollController source, ScrollController target) {
@@ -1362,7 +1367,8 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
   }
 
   String _groupCaption(PlexDataGridGroup<T> group) {
-    final PlexDataGridColumn<T>? column = _columnById(group.columnId) ??
+    final PlexDataGridColumn<T>? column =
+        _columnById(group.columnId) ??
         (_groupColumns().isEmpty ? null : _groupColumns().first);
     final Object? display = _groupDisplayKey(group);
     if (widget.groupCaption != null && column != null) {
@@ -1382,8 +1388,10 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
         for (final T row in rows) PlexDataGridLine<T>.data(row),
       ];
     }
-    final List<PlexDataGridGroup<T>> groups =
-        PlexDataGridEngine.groupBy(rows, groupColumns);
+    final List<PlexDataGridGroup<T>> groups = PlexDataGridEngine.groupBy(
+      rows,
+      groupColumns,
+    );
     return PlexDataGridEngine.flatten(
       groups,
       caption: _groupCaption,
@@ -1399,9 +1407,7 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
   TextEditingController _filterControllerFor(String columnId) {
     return _filterControllers.putIfAbsent(
       columnId,
-      () => TextEditingController(
-        text: _columnFilters[columnId]?.query ?? '',
-      ),
+      () => TextEditingController(text: _columnFilters[columnId]?.query ?? ''),
     );
   }
 
@@ -1426,12 +1432,12 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
 
   static const List<PlexDataGridFilterMatch> _matchCycle =
       <PlexDataGridFilterMatch>[
-    PlexDataGridFilterMatch.contains,
-    PlexDataGridFilterMatch.equals,
-    PlexDataGridFilterMatch.startsWith,
-    PlexDataGridFilterMatch.greaterThan,
-    PlexDataGridFilterMatch.lessThan,
-  ];
+        PlexDataGridFilterMatch.contains,
+        PlexDataGridFilterMatch.equals,
+        PlexDataGridFilterMatch.startsWith,
+        PlexDataGridFilterMatch.greaterThan,
+        PlexDataGridFilterMatch.lessThan,
+      ];
 
   String _matchTooltip(PlexDataGridFilterMatch match) {
     switch (match) {
@@ -1691,7 +1697,8 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
   }
 
   void _togglePage(List<T> pageRows) {
-    final bool allSelected = pageRows.isNotEmpty &&
+    final bool allSelected =
+        pageRows.isNotEmpty &&
         pageRows.every((T row) => _selectedIds.contains(_idFor(row)));
     setState(() {
       if (allSelected) {
@@ -1739,26 +1746,28 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
     ];
     final int total = lines.length;
     final int pageCount = _pageCount(total);
-    final PlexDataGridSizer sizer =
-        PlexDataGridSizer(fontFamily: theme.fontFamily);
+    final PlexDataGridSizer sizer = PlexDataGridSizer(
+      fontFamily: theme.fontFamily,
+    );
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final double height = widget.height ??
+        final double height =
+            widget.height ??
             (constraints.maxHeight.isFinite ? constraints.maxHeight : 520);
         final double width = constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : sizer
-                .resolveColumnWidths(
-                  columns: widget.columns,
-                  pageRows: pageRows,
-                  gridColumnSizeMode: widget.columnSizeMode,
-                  viewportWidth: 0,
-                  selectable: _selectable,
-                  groupingEnabled: widget.enableGrouping,
-                  rowStyle: widget.rowStyle,
-                )
-                .fold<double>(0, (double s, double w) => s + w);
+                  .resolveColumnWidths(
+                    columns: widget.columns,
+                    pageRows: pageRows,
+                    gridColumnSizeMode: widget.columnSizeMode,
+                    viewportWidth: 0,
+                    selectable: _selectable,
+                    groupingEnabled: widget.enableGrouping,
+                    rowStyle: widget.rowStyle,
+                  )
+                  .fold<double>(0, (double s, double w) => s + w);
         return SizedBox(
           height: height,
           width: width,
@@ -1796,8 +1805,9 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
                           Positioned.fill(
                             child: IgnorePointer(
                               child: ColoredBox(
-                                color:
-                                    colors.surfaceCard.withValues(alpha: 0.55),
+                                color: colors.surfaceCard.withValues(
+                                  alpha: 0.55,
+                                ),
                               ),
                             ),
                           ),
@@ -1929,10 +1939,15 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
                     isDense: true,
                     hintText: 'Search',
                     hintStyle: TextStyle(color: colors.textMuted),
-                    prefixIcon:
-                        Icon(Icons.search, size: 16, color: colors.textMuted),
-                    prefixIconConstraints:
-                        const BoxConstraints(minWidth: 32, minHeight: 32),
+                    prefixIcon: Icon(
+                      Icons.search,
+                      size: 16,
+                      color: colors.textMuted,
+                    ),
+                    prefixIconConstraints: const BoxConstraints(
+                      minWidth: 32,
+                      minHeight: 32,
+                    ),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: PlexDim.small,
                       vertical: PlexDim.smallest,
@@ -1956,15 +1971,17 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
               ),
             if (widget.showDensityToggle)
               PlexIconButton(
-                icon:
-                    Icon(compact ? Icons.density_small : Icons.density_medium),
+                icon: Icon(
+                  compact ? Icons.density_small : Icons.density_medium,
+                ),
                 variant: PlexIconButtonVariant.outline,
                 size: PlexButtonSize.sm,
                 label: 'Toggle row density',
                 onPressed: () {
                   setState(() {
-                    _densityOverride =
-                        compact ? PlexDensity.comfortable : PlexDensity.compact;
+                    _densityOverride = compact
+                        ? PlexDensity.comfortable
+                        : PlexDensity.compact;
                   });
                 },
               ),
@@ -2005,8 +2022,9 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
                   ),
                   variant: PlexIconButtonVariant.outline,
                   size: PlexButtonSize.sm,
-                  label:
-                      _showGroupSummaries ? 'Hide summaries' : 'Show summaries',
+                  label: _showGroupSummaries
+                      ? 'Hide summaries'
+                      : 'Show summaries',
                   onPressed: _toggleSummaries,
                 ),
             ],
@@ -2177,8 +2195,9 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
   }) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final double viewport =
-            constraints.maxWidth.isFinite ? constraints.maxWidth : 0;
+        final double viewport = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : 0;
         final List<double> widths = sizer.resolveColumnWidths(
           columns: widget.columns,
           pageRows: pageRows,
@@ -2188,8 +2207,10 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
           groupingEnabled: widget.enableGrouping,
           rowStyle: widget.rowStyle,
         );
-        final double minWidth =
-            widths.fold<double>(0, (double s, double w) => s + w);
+        final double minWidth = widths.fold<double>(
+          0,
+          (double s, double w) => s + w,
+        );
         final bool fixedRows = sizer.columnsUseFixedRowHeight(
           widget.columns,
           widget.rowSizeMode,
@@ -2217,17 +2238,23 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
           headerRowSizeMode: widget.headerRowSizeMode,
           selectable: _selectable,
         );
-        final int frozen =
-            widget.frozenColumnCount.clamp(0, widget.columns.length);
-        final List<PlexDataGridLine<T>> frozenLines =
-            _frozenPageLines(pageLines);
+        final int frozen = widget.frozenColumnCount.clamp(
+          0,
+          widget.columns.length,
+        );
+        final List<PlexDataGridLine<T>> frozenLines = _frozenPageLines(
+          pageLines,
+        );
         final List<PlexDataGridLine<T>> scrollingLines = frozenLines.isEmpty
             ? pageLines
             : pageLines.sublist(frozenLines.length);
-        final List<double>? frozenHeights =
-            lineHeights?.sublist(0, frozenLines.length);
-        final List<double>? scrollHeights =
-            lineHeights?.sublist(frozenLines.length);
+        final List<double>? frozenHeights = lineHeights?.sublist(
+          0,
+          frozenLines.length,
+        );
+        final List<double>? scrollHeights = lineHeights?.sublist(
+          frozenLines.length,
+        );
         if (frozen > 0) {
           return _buildFrozenBody(
             theme: theme,
@@ -2307,17 +2334,23 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
   }) {
     final bool selectable =
         widget.selectionMode != PlexDataGridSelectionMode.none;
-    final List<PlexDataGridColumn<T>> frozenCols =
-        widget.columns.take(frozen).toList();
-    final List<PlexDataGridColumn<T>> scrollCols =
-        widget.columns.skip(frozen).toList();
+    final List<PlexDataGridColumn<T>> frozenCols = widget.columns
+        .take(frozen)
+        .toList();
+    final List<PlexDataGridColumn<T>> scrollCols = widget.columns
+        .skip(frozen)
+        .toList();
     final int frozenSlots = (selectable ? 1 : 0) + frozen;
     final List<double> frozenWidths = widths.take(frozenSlots).toList();
     final List<double> scrollWidths = widths.skip(frozenSlots).toList();
-    final double frozenWidth =
-        frozenWidths.fold<double>(0, (double a, double b) => a + b);
-    final double scrollWidth =
-        scrollWidths.fold<double>(0, (double a, double b) => a + b);
+    final double frozenWidth = frozenWidths.fold<double>(
+      0,
+      (double a, double b) => a + b,
+    );
+    final double scrollWidth = scrollWidths.fold<double>(
+      0,
+      (double a, double b) => a + b,
+    );
 
     // 2×2 freeze panes when [frozenLines] is non-empty: top-left locked,
     // top-right scroll-x (with this pane's horizontal view), bottom-left
@@ -2426,14 +2459,17 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
     required double headerHeight,
   }) {
     final List<PlexDataGridColumn<T>> headerColumns = columns ?? widget.columns;
-    final bool selectable = includeSelection ??
+    final bool selectable =
+        includeSelection ??
         widget.selectionMode != PlexDataGridSelectionMode.none;
     final bool multi =
         widget.selectionMode == PlexDataGridSelectionMode.multiple;
-    final bool allSelected = pageRows.isNotEmpty &&
+    final bool allSelected =
+        pageRows.isNotEmpty &&
         pageRows.every((T row) => _selectedIds.contains(_idFor(row)));
-    final bool someSelected =
-        pageRows.any((T row) => _selectedIds.contains(_idFor(row)));
+    final bool someSelected = pageRows.any(
+      (T row) => _selectedIds.contains(_idFor(row)),
+    );
 
     int widthIndex = 0;
     final bool wrapHeader =
@@ -2449,19 +2485,20 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
                   ? Center(
                       child: Checkbox(
                         tristate: true,
-                        value:
-                            allSelected ? true : (someSelected ? null : false),
+                        value: allSelected
+                            ? true
+                            : (someSelected ? null : false),
                         visualDensity: VisualDensity.compact,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         side: BorderSide(color: colors.borderStrong),
-                        fillColor: WidgetStateProperty.resolveWith(
-                          (Set<WidgetState> states) {
-                            if (states.contains(WidgetState.selected)) {
-                              return colors.brandPrimary;
-                            }
-                            return colors.surfaceCard;
-                          },
-                        ),
+                        fillColor: WidgetStateProperty.resolveWith((
+                          Set<WidgetState> states,
+                        ) {
+                          if (states.contains(WidgetState.selected)) {
+                            return colors.brandPrimary;
+                          }
+                          return colors.surfaceCard;
+                        }),
                         checkColor: colors.textInverse,
                         onChanged: pageRows.isEmpty
                             ? null
@@ -2605,7 +2642,8 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
     bool? includeSelection,
     bool leading = true,
   }) {
-    final bool selectable = includeSelection ??
+    final bool selectable =
+        includeSelection ??
         widget.selectionMode != PlexDataGridSelectionMode.none;
     final double spanWidth = widths
         .skip(selectable ? 1 : 0)
@@ -2697,10 +2735,12 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
     bool leading = true,
   }) {
     final PlexDataGridGroup<T>? group = line.group;
-    final bool selectable = includeSelection ??
+    final bool selectable =
+        includeSelection ??
         widget.selectionMode != PlexDataGridSelectionMode.none;
-    final List<PlexDataGridSummaryCell>? structured =
-        group == null ? null : widget.groupSummary?.call(group);
+    final List<PlexDataGridSummaryCell>? structured = group == null
+        ? null
+        : widget.groupSummary?.call(group);
     final Widget? customWidget = group == null || structured != null
         ? null
         : widget.groupSummaryBuilder?.call(context, group);
@@ -2716,17 +2756,17 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
           height: _rowHeight(density),
           child: customWidget != null
               ? (leading
-                  ? Padding(
-                      padding: EdgeInsets.only(
-                        left: PlexDim.small + line.groupDepth * 16,
-                        right: PlexDim.small,
-                      ),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: customWidget,
-                      ),
-                    )
-                  : const SizedBox.shrink())
+                    ? Padding(
+                        padding: EdgeInsets.only(
+                          left: PlexDim.small + line.groupDepth * 16,
+                          right: PlexDim.small,
+                        ),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: customWidget,
+                        ),
+                      )
+                    : const SizedBox.shrink())
               : Row(
                   children: [
                     if (selectable) SizedBox(width: widths.first),
@@ -2764,8 +2804,8 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
         : _resolvedSummaryCells(group, structured);
     final Map<String, PlexDataGridSummaryCell> byId =
         <String, PlexDataGridSummaryCell>{
-      for (final PlexDataGridSummaryCell cell in cells) cell.columnId: cell,
-    };
+          for (final PlexDataGridSummaryCell cell in cells) cell.columnId: cell,
+        };
     int widthIndex = skipFirst ? 1 : 0;
     return <Widget>[
       for (int i = 0; i < cols.length; i++)
@@ -2775,7 +2815,8 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
             alignment: _alignment(cols[i]),
             child: Padding(
               padding: EdgeInsets.only(
-                left: (indentFirst && i == 0 ? line.groupDepth * 16 : 0) +
+                left:
+                    (indentFirst && i == 0 ? line.groupDepth * 16 : 0) +
                     PlexDim.small,
                 right: PlexDim.small,
               ),
@@ -2831,7 +2872,8 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
   }) {
     final Object id = _idFor(row);
     final bool selected = _selectedIds.contains(id);
-    final bool selectable = includeSelection ??
+    final bool selectable =
+        includeSelection ??
         widget.selectionMode != PlexDataGridSelectionMode.none;
     final List<PlexDataGridColumn<T>> rowColumns = columns ?? widget.columns;
     int widthIndex = 0;
@@ -2863,14 +2905,14 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
                         visualDensity: VisualDensity.compact,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         side: BorderSide(color: colors.borderStrong),
-                        fillColor: WidgetStateProperty.resolveWith(
-                          (Set<WidgetState> states) {
-                            if (states.contains(WidgetState.selected)) {
-                              return colors.brandPrimary;
-                            }
-                            return colors.surfaceCard;
-                          },
-                        ),
+                        fillColor: WidgetStateProperty.resolveWith((
+                          Set<WidgetState> states,
+                        ) {
+                          if (states.contains(WidgetState.selected)) {
+                            return colors.brandPrimary;
+                          }
+                          return colors.surfaceCard;
+                        }),
                         checkColor: colors.textInverse,
                         onChanged: (_) => _toggleRow(row),
                       ),
@@ -2885,7 +2927,8 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
                     width: widths[widthIndex++],
                     rowStyle: rowStyle,
                     selected: selected,
-                    wrap: (column.rowSizeMode ?? widget.rowSizeMode) ==
+                    wrap:
+                        (column.rowSizeMode ?? widget.rowSizeMode) ==
                         PlexDataGridRowSizeMode.auto,
                   ),
               ],
@@ -2907,10 +2950,12 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
     bool wrap = false,
   }) {
     final PlexDataGridCellStyle? cellStyle = column.cellStyle?.call(row);
-    final PlexDataGridCellStyle? merged =
-        rowStyle == null ? cellStyle : rowStyle.merge(cellStyle);
+    final PlexDataGridCellStyle? merged = rowStyle == null
+        ? cellStyle
+        : rowStyle.merge(cellStyle);
     final Widget? custom = column.cell?.call(context, row);
-    final TextAlign textAlign = merged?.textAlign ??
+    final TextAlign textAlign =
+        merged?.textAlign ??
         (column.numeric ? TextAlign.right : TextAlign.left);
     final Object rowId = _idFor(row);
     final TextStyle textStyle = TextStyle(
@@ -2922,7 +2967,8 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
           ? const <FontFeature>[FontFeature.tabularFigures()]
           : null,
     );
-    final bool canEdit = custom == null &&
+    final bool canEdit =
+        custom == null &&
         column.editable &&
         (widget.onCellEdited != null || widget.applyCellEdit != null);
     late final Widget content;
@@ -3069,7 +3115,9 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
                     items: [
                       for (final int size in sizes)
                         DropdownMenuItem<int>(
-                            value: size, child: Text('$size')),
+                          value: size,
+                          child: Text('$size'),
+                        ),
                     ],
                     onChanged: (int? value) {
                       if (value == null) return;
@@ -3089,7 +3137,7 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
                   fontSize: PlexFontSize.body,
                   color: colors.textMuted,
                   fontFeatures: const <FontFeature>[
-                    FontFeature.tabularFigures()
+                    FontFeature.tabularFigures(),
                   ],
                 ),
                 children: [
@@ -3132,8 +3180,9 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
                   onPressed: () => _goToPage(pageIndex - 1, pageCount),
                 ),
                 Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: PlexDim.small),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: PlexDim.small,
+                  ),
                   child: Text(
                     'Page ${pageIndex + 1} of $pageCount',
                     key: const Key('plex-data-grid-page-label'),
@@ -3142,7 +3191,7 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
                       fontSize: PlexFontSize.body,
                       color: colors.textMuted,
                       fontFeatures: const <FontFeature>[
-                        FontFeature.tabularFigures()
+                        FontFeature.tabularFigures(),
                       ],
                     ),
                   ),

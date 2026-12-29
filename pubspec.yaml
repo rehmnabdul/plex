@@ -1,8 +1,14 @@
 name: plex
 description: PLEX is Flutter UI framework for enterprise apps with pre-built components and best practices for efficient development in addition with many built in widgets
 
-version: 1.0.7
+version: 1.0.8
 homepage: https://github.com/rehmnabdul/plex
+repository: https://github.com/rehmnabdul/plex
+issue_tracker: https://github.com/rehmnabdul/plex/issues
+topics:
+  - flutter
+  - widget
+  - ui
 
 environment:
   sdk: ^3.14.0
@@ -21,13 +27,13 @@ dependencies:
     sdk: flutter
 
   #Connectivity
-  connectivity_plus: ^6.1.1
+  connectivity_plus: ^7.3.2
 
   #Navigation
   get: ^4.6.6
 
   # Messages
-  toastification: ^2.3.0
+  toastification: ^3.2.2
 
   #Path
   path_provider: ^2.1.5
@@ -37,7 +43,7 @@ dependencies:
 
   #Networking
   http: ^1.2.2
-  cached_network_image: ^3.4.1
+  cached_network_image: ^4.1.2
 
   #Utils
   intl: ^0.20.2
@@ -46,13 +52,13 @@ dependencies:
   flutter_animate: ^4.5.2
 
   #Table
-  syncfusion_flutter_core: ^30.2.5
-  syncfusion_flutter_datagrid: ^30.2.5
-  syncfusion_flutter_datagrid_export: ^30.2.5
+  syncfusion_flutter_core: ^36.1.30
+  syncfusion_flutter_datagrid: ^36.1.30
+  syncfusion_flutter_datagrid_export: ^36.1.30
 
   #Print Excel File
-  syncfusion_flutter_xlsio: ^30.2.5
-  file_saver: ^0.2.14
+  syncfusion_flutter_xlsio: ^36.1.30
+  file_saver: ^0.9.1
   archive: ^4.0.0
 
   #Code Builder
@@ -62,6 +68,7 @@ dependencies:
 
   #Database
   sembast: ^3.8.0+1
+  sembast_web: ^2.4.7
 
   #Lootie Animation
   lottie: ^3.3.0
@@ -69,8 +76,9 @@ dependencies:
   #SignalR
   #  signalr_netcore: ^0.1.7+1
   signalr_netcore: ^1.4.0
+  web_socket_channel: ^3.0.3
 
-  mobile_scanner: ^6.0.7
+  mobile_scanner: ^7.5.1
 
   material_ui: ^1.14.0
   cupertino_ui: ^1.1.8

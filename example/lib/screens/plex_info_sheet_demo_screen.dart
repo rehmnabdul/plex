@@ -8,15 +8,14 @@ class PlexInfoSheetDemoScreen extends PlexScreen {
   const PlexInfoSheetDemoScreen({super.key});
 
   @override
-  PlexState<PlexInfoSheetDemoScreen> createState() => _PlexInfoSheetDemoScreenState();
+  PlexState<PlexInfoSheetDemoScreen> createState() =>
+      _PlexInfoSheetDemoScreenState();
 }
 
 class _PlexInfoSheetDemoScreenState extends PlexState<PlexInfoSheetDemoScreen> {
   @override
   AppBar? buildAppBar() {
-    return AppBar(
-      title: const Text('PlexInfoSheet Demo'),
-    );
+    return AppBar(title: const Text('PlexInfoSheet Demo'));
   }
 
   void _showInfoSheet() {

@@ -51,7 +51,7 @@ class PlexDataGridDemoScreen extends StatelessWidget {
   static const List<String> _roles = <String>[
     'Engineer',
     'Manager',
-    'Designer'
+    'Designer',
   ];
 
   static const List<String> _statuses = <String>[
@@ -124,8 +124,7 @@ class PlexDataGridDemoScreen extends StatelessWidget {
   Widget _buildSizeModeGrid() {
     return PlexDataGrid<_SizeModeRow>(
       title: 'Column & row size modes',
-      subtitle:
-          'fixed / auto (header + current page) / header / cells / fill / lastFill. Wrap column uses rowSizeMode.auto at a fixed width.',
+      subtitle: 'fixed / auto (header + current page) / header / cells / fill / lastFill. Wrap column uses rowSizeMode.auto at a fixed width.',
       height: 280,
       pageSize: 3,
       showSearch: false,
@@ -210,8 +209,7 @@ class PlexDataGridDemoScreen extends StatelessWidget {
   Widget _buildEmployeesGrid() {
     return PlexDataGrid<_DemoEmployee>(
       title: 'Employees',
-      subtitle:
-          'Freeze first column and first data row, edit First, filters: contains/equals/startsWith/gt/lt',
+      subtitle: 'Freeze first column and first data row, edit First, filters: contains/equals/startsWith/gt/lt',
       height: 560,
       frozenColumnCount: 1,
       frozenRowCount: 1,

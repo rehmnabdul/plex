@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:plex/plex_theme.dart';
 import 'package:plex/plex_utils/plex_dimensions.dart';
 
+/// Frosted glass card used on login and dashboard surfaces.
 class PlexCardGlassEffect extends StatelessWidget {
   final Widget child;
   final Color? shadowColor;
@@ -33,9 +34,19 @@ class PlexCardGlassEffect extends StatelessWidget {
     final theme = PlexTheme.getActiveTheme(context);
     final colorScheme = theme.colorScheme;
     final isDark = PlexTheme.isDarkMode(context);
-    final gColor = isDark ? (glassColorDark ?? glassColor ?? Colors.white.withValues(alpha: 0.00)) : (glassColor ?? Colors.white.withValues(alpha: 0.42));
-    final bColor = isDark ? (borderColorDark ?? borderColor ?? Colors.white.withValues(alpha: 0.28)) : (borderColor ?? Colors.black.withValues(alpha: 0.28));
-    final sColor = isDark ? (shadowColorDark ?? shadowColor ?? colorScheme.primary.withValues(alpha: 0.15)) : (shadowColor ?? colorScheme.primary.withValues(alpha: 0.15));
+    final gColor = isDark
+        ? (glassColorDark ?? glassColor ?? Colors.white.withValues(alpha: 0.00))
+        : (glassColor ?? Colors.white.withValues(alpha: 0.42));
+    final bColor = isDark
+        ? (borderColorDark ??
+              borderColor ??
+              Colors.white.withValues(alpha: 0.28))
+        : (borderColor ?? Colors.black.withValues(alpha: 0.28));
+    final sColor = isDark
+        ? (shadowColorDark ??
+              shadowColor ??
+              colorScheme.primary.withValues(alpha: 0.15))
+        : (shadowColor ?? colorScheme.primary.withValues(alpha: 0.15));
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(cornerRadius),

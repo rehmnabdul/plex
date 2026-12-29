@@ -1,12 +1,10 @@
 import 'package:get/get.dart';
 
+/// Navigation helpers built on GetX.
 class Plex {
   Plex._();
 
-  static Future<T?>? to<T>(
-    dynamic to, {
-    dynamic arguments,
-  }) {
+  static Future<T?>? to<T>(dynamic to, {dynamic arguments}) {
     return Get.to(to, arguments: arguments);
   }
 
@@ -23,7 +21,11 @@ class Plex {
     dynamic arguments,
     Map<String, String>? parameters,
   }) {
-    return Get.offAndToNamed<T>(path, arguments: arguments, parameters: parameters);
+    return Get.offAndToNamed<T>(
+      path,
+      arguments: arguments,
+      parameters: parameters,
+    );
   }
 
   static void back({dynamic result}) {

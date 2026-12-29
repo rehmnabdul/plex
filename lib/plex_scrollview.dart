@@ -1,9 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
-///This [PlexScrollBehaviour] will help use touch, mouse and trackpad device gestures to work
+/// This [PlexScrollBehavior] lets touch, mouse, and trackpad gestures work.
 class PlexScrollBehavior extends MaterialScrollBehavior {
-
   const PlexScrollBehavior({this.showScrollbar = true, this.scrollPhysics});
 
   final bool showScrollbar;
@@ -11,20 +10,27 @@ class PlexScrollBehavior extends MaterialScrollBehavior {
 
   @override
   Set<PointerDeviceKind> get dragDevices => {
-        PointerDeviceKind.touch,
-        PointerDeviceKind.mouse,
-        PointerDeviceKind.trackpad,
-        PointerDeviceKind.stylus,
-      };
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.stylus,
+  };
 
   @override
-  Widget buildScrollbar(BuildContext context, Widget child, ScrollableDetails details) {
-    return !showScrollbar ? child : super.buildScrollbar(context, child, details);
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    return !showScrollbar
+        ? child
+        : super.buildScrollbar(context, child, details);
   }
 
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) {
-    return scrollPhysics != null ? scrollPhysics! : super.getScrollPhysics(context);
+    return scrollPhysics != null
+        ? scrollPhysics!
+        : super.getScrollPhysics(context);
   }
 }
-

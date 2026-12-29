@@ -1,7 +1,9 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:signalr_netcore/hub_connection.dart';
-import 'package:signalr_netcore/hub_connection_builder.dart';
+import 'package:flutter/foundation.dart';
+import 'package:plex/src/plex_signal_r_backend.dart';
+import 'package:plex/src/plex_signal_r_web.dart'
+    if (dart.library.io) 'package:plex/src/plex_signal_r_io.dart';
 
+/// Named SignalR hub method and its client callback.
 class PlexSignalRMethod {
   final String name;
   final Function(List<Object?>? arguments) on;
@@ -9,6 +11,7 @@ class PlexSignalRMethod {
   PlexSignalRMethod(this.name, this.on);
 }
 
+/// Connection settings for [PlexSignalR].
 class PlexSignalRConfig {
   final String serverUrl;
   final String hub;
@@ -26,6 +29,7 @@ class PlexSignalRConfig {
   });
 }
 
+/// Singleton SignalR client used by Plex apps.
 class PlexSignalR {
   static PlexSignalR? _instance;
   static PlexSignalRConfig? _config;
@@ -33,7 +37,9 @@ class PlexSignalR {
   static PlexSignalR get instance {
     if (_instance == null) {
       if (_config == null) {
-        throw Exception("\n\nPlease first initialize the configurations\n => PlexSignalR.config = PlexSignalRConfig(...);\n");
+        throw Exception(
+          "\n\nPlease first initialize the configurations\n => PlexSignalR.config = PlexSignalRConfig(...);\n",
+        );
       }
       _instance = PlexSignalR._(config: _config!);
     }
@@ -44,31 +50,15 @@ class PlexSignalR {
 
   static PlexSignalRConfig get config => _config!;
 
-  late HubConnection _hubConnection;
+  late final PlexSignalRBackend _backend;
 
-  PlexSignalR._({
-    required PlexSignalRConfig config,
-  }) {
-    _hubConnection = HubConnectionBuilder().withUrl("${config.serverUrl}/${config.hub}").build();
-    _hubConnection.onreconnecting(({error}) {
-      config.onConnecting?.call(error);
-    });
-    _hubConnection.onreconnected(({connectionId}) {
-      debugPrint("Connected: $connectionId");
-    });
-    _hubConnection.onclose(({error}) {
-      config.onClose?.call(error);
-    });
-    for (var remoteMethod in config.remoteMethods ?? List.empty()) {
-      _hubConnection.on(remoteMethod.name, (arguments) {
-        remoteMethod.on(arguments);
-      });
-    }
+  PlexSignalR._({required PlexSignalRConfig config}) {
+    _backend = createPlexSignalRBackend(config);
   }
 
-  start() async {
+  Future<void> start() async {
     try {
-      await _hubConnection.start();
+      await _backend.start();
     } catch (e) {
       debugPrint("Connecting...\n$e");
       await Future.delayed(Duration(milliseconds: 5000));
@@ -76,7 +66,7 @@ class PlexSignalR {
     }
   }
 
-  invoke(String name, List<Object>? arguments) {
-    _hubConnection.invoke(name, args: arguments);
+  Future<Object?> invoke(String name, List<Object>? arguments) {
+    return _backend.invoke(name, arguments);
   }
 }

@@ -204,15 +204,21 @@ class PlexColorTokens {
   }) {
     if (widgetColors != null) return widgetColors;
 
-    final Color resolvedSeed = brand?.brandPrimary ?? seed ?? plexDefaultSeedColor;
-    final ColorScheme scheme = colorScheme ??
+    final Color resolvedSeed =
+        brand?.brandPrimary ?? seed ?? plexDefaultSeedColor;
+    final ColorScheme scheme =
+        colorScheme ??
         ColorScheme.fromSeed(seedColor: resolvedSeed, brightness: brightness);
     final bool dark = brightness == Brightness.dark;
 
     final Color primary = brand?.brandPrimary ?? scheme.primary;
     final PlexColorRamp brandRamp = PlexColorRamp.fromAnchor(primary);
-    final Color inkAnchor = brand?.brandInk ?? (dark ? plexDarkTextPrimary : _lightInk);
-    final PlexColorRamp neutralRamp = PlexColorRamp.fromAnchor(inkAnchor, anchorStop: 0.7);
+    final Color inkAnchor =
+        brand?.brandInk ?? (dark ? plexDarkTextPrimary : _lightInk);
+    final PlexColorRamp neutralRamp = PlexColorRamp.fromAnchor(
+      inkAnchor,
+      anchorStop: 0.7,
+    );
 
     final Color success = brand?.success ?? fallbackSuccess;
     final Color warning = brand?.warning ?? fallbackWarning;
@@ -243,23 +249,35 @@ class PlexColorTokens {
       brandPrimaryHover: dark ? brandRamp.shade300 : brandRamp.shade600,
       brandPrimaryActive: dark ? brandRamp.shade200 : brandRamp.shade700,
       brandInk: inkAnchor,
-      brandInkHover: dark ? _lerp(inkAnchor, Colors.white, 0.08) : _lerp(inkAnchor, Colors.black, 0.12),
+      brandInkHover: dark
+          ? _lerp(inkAnchor, Colors.white, 0.08)
+          : _lerp(inkAnchor, Colors.black, 0.12),
       borderSubtle: dark ? const Color(0x1FFFFFFF) : neutralRamp.shade100,
       borderDefault: dark ? const Color(0x1FFFFFFF) : neutralRamp.shade200,
       borderStrong: dark ? const Color(0x29FFFFFF) : neutralRamp.shade300,
       borderFocus: primary,
       statusSuccess: dark ? _lerp(success, Colors.white, 0.18) : success,
-      statusSuccessSoft: dark ? _lerp(success, card, 0.82) : fallbackSuccessSoft,
-      statusSuccessInk: dark ? _lerp(fallbackSuccessInk, Colors.white, 0.55) : fallbackSuccessInk,
+      statusSuccessSoft: dark
+          ? _lerp(success, card, 0.82)
+          : fallbackSuccessSoft,
+      statusSuccessInk: dark
+          ? _lerp(fallbackSuccessInk, Colors.white, 0.55)
+          : fallbackSuccessInk,
       statusInfo: dark ? _lerp(info, Colors.white, 0.18) : info,
       statusInfoSoft: dark ? _lerp(info, card, 0.82) : brandRamp.shade100,
       statusInfoInk: dark ? brandRamp.shade300 : brandRamp.shade700,
       statusWarning: dark ? _lerp(warning, Colors.white, 0.18) : warning,
-      statusWarningSoft: dark ? _lerp(warning, card, 0.82) : fallbackWarningSoft,
-      statusWarningInk: dark ? _lerp(fallbackWarningInk, Colors.white, 0.55) : fallbackWarningInk,
+      statusWarningSoft: dark
+          ? _lerp(warning, card, 0.82)
+          : fallbackWarningSoft,
+      statusWarningInk: dark
+          ? _lerp(fallbackWarningInk, Colors.white, 0.55)
+          : fallbackWarningInk,
       statusDanger: dark ? _lerp(danger, Colors.white, 0.12) : danger,
       statusDangerSoft: dark ? _lerp(danger, card, 0.82) : fallbackDangerSoft,
-      statusDangerInk: dark ? _lerp(fallbackDangerInk, Colors.white, 0.5) : fallbackDangerInk,
+      statusDangerInk: dark
+          ? _lerp(fallbackDangerInk, Colors.white, 0.5)
+          : fallbackDangerInk,
       ring: primary.withValues(alpha: 0.35),
       selection: dark ? primary.withValues(alpha: 0.35) : brandRamp.shade200,
     );
@@ -288,7 +306,11 @@ class PlexColorTokens {
       textBrand: _lerp(textBrand, other.textBrand, t),
       brandPrimary: _lerp(brandPrimary, other.brandPrimary, t),
       brandPrimaryHover: _lerp(brandPrimaryHover, other.brandPrimaryHover, t),
-      brandPrimaryActive: _lerp(brandPrimaryActive, other.brandPrimaryActive, t),
+      brandPrimaryActive: _lerp(
+        brandPrimaryActive,
+        other.brandPrimaryActive,
+        t,
+      ),
       brandInk: _lerp(brandInk, other.brandInk, t),
       brandInkHover: _lerp(brandInkHover, other.brandInkHover, t),
       borderSubtle: _lerp(borderSubtle, other.borderSubtle, t),

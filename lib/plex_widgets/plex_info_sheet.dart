@@ -132,20 +132,26 @@ class PlexInfoSheet {
                         ),
                       ),
                     if (actions != null)
-                      ...actions.map((action) => Expanded(
-                            child: PlexFormFieldButton(
-                              properties: PlexFormFieldGeneric.title(action.label),
-                              buttonType: action.actionType,
-                              buttonIcon: action.icon,
-                              buttonStyle: action.buttonStyle,
-                              focusNode: action.focusNode,
-                              key: action.key,
-                              buttonClick: () async {
-                                if (action.onPressed == null) Plex.back();
-                                if (await action.onPressed!.call() == true) Plex.back();
-                              },
+                      ...actions.map(
+                        (action) => Expanded(
+                          child: PlexFormFieldButton(
+                            properties: PlexFormFieldGeneric.title(
+                              action.label,
                             ),
-                          )),
+                            buttonType: action.actionType,
+                            buttonIcon: action.icon,
+                            buttonStyle: action.buttonStyle,
+                            focusNode: action.focusNode,
+                            key: action.key,
+                            buttonClick: () async {
+                              if (action.onPressed == null) Plex.back();
+                              if (await action.onPressed!.call() == true) {
+                                Plex.back();
+                              }
+                            },
+                          ),
+                        ),
+                      ),
                     if (showOk)
                       Expanded(
                         child: PlexFormFieldButton(

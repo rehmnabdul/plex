@@ -8,7 +8,8 @@ import 'package:plex/plex_widget.dart';
 import 'package:plex/plex_widgets/loading/plex_loader_v2.dart';
 import 'package:plex/plex_widgets/plex_form_field_widgets.dart';
 
-showPlexSelectionList<T>(
+/// Shows a single-select list dialog or bottom sheet.
+Future<void> showPlexSelectionList<T>(
   BuildContext context, {
   List<T>? items,
   Future<List<T>>? asyncItems,
@@ -25,13 +26,15 @@ showPlexSelectionList<T>(
   if (originalListData == null) throw Exception("Items are null");
 
   var inputController = TextEditingController();
-  var filteredListController = PlexWidgetController<List<T>>(data: originalListData);
+  var filteredListController = PlexWidgetController<List<T>>(
+    data: originalListData,
+  );
   if (focusNode == null) {
     focusNode = FocusNode();
     focusNode.requestFocus();
   }
 
-  // ignore: use_build_context_synchronously
+  if (!context.mounted) return;
   showModalBottomSheet(
     enableDrag: true,
     showDragHandle: true,
@@ -86,11 +89,24 @@ showPlexSelectionList<T>(
                           );
                         }
                         return ListTile(
-                          selectedTileColor: Colors.green.withValues(alpha: 0.25),
-                          selected: initialSelected != null && itemText.call(item) == itemText.call(initialSelected),
+                          selectedTileColor: Colors.green.withValues(
+                            alpha: 0.25,
+                          ),
+                          selected:
+                              initialSelected != null &&
+                              itemText.call(item) ==
+                                  itemText.call(initialSelected),
                           leading: leadingIcon?.call(item),
                           title: Text(itemText.call(item)),
-                          trailing: initialSelected != null && itemText.call(item) == itemText.call(initialSelected) ? const Icon(Icons.check_circle, color: Colors.green) : null,
+                          trailing:
+                              initialSelected != null &&
+                                  itemText.call(item) ==
+                                      itemText.call(initialSelected)
+                              ? const Icon(
+                                  Icons.check_circle,
+                                  color: Colors.green,
+                                )
+                              : null,
                           onTap: () {
                             onSelect.call(item);
                             Get.back();
@@ -109,7 +125,8 @@ showPlexSelectionList<T>(
   );
 }
 
-showPlexMultiSelection<T>(
+/// Shows a multi-select list dialog or bottom sheet.
+Future<void> showPlexMultiSelection<T>(
   BuildContext context, {
   List<T>? items,
   Future<List<T>>? asyncItems,
@@ -126,7 +143,9 @@ showPlexMultiSelection<T>(
   if (originalListData == null) throw Exception("Items are null");
 
   var inputController = TextEditingController();
-  var filteredListController = PlexWidgetController<List<T>>(data: originalListData);
+  var filteredListController = PlexWidgetController<List<T>>(
+    data: originalListData,
+  );
 
   var selectionList = List<T>.empty(growable: true);
   if (initialSelection != null) {
@@ -138,7 +157,7 @@ showPlexMultiSelection<T>(
     focusNode.requestFocus();
   }
 
-  // ignore: use_build_context_synchronously
+  if (!context.mounted) return;
   showModalBottomSheet(
     enableDrag: true,
     showDragHandle: true,
@@ -169,7 +188,9 @@ showPlexMultiSelection<T>(
                           if (onSearch != null) {
                             return onSearch.call(query, element);
                           }
-                          return itemText(element).toLowerCase().contains(query);
+                          return itemText(element)
+                              .toLowerCase()
+                              .contains(query);
                         }).toList();
                         filteredListController.setValue(filteredList);
                       },
@@ -187,57 +208,83 @@ showPlexMultiSelection<T>(
               spaceSmall(),
               Expanded(
                 child: PlexWidget(
-                    controller: filteredListController,
-                    createWidget: (con, data) {
-                      var listData = data as List<T>;
-                      return ListView.builder(
-                        physics: const BouncingScrollPhysics(),
-                        itemCount: listData.length,
-                        itemBuilder: (context, index) {
-                          var item = listData[index];
-                          if (itemWidget != null) {
-                            return InkWell(
-                              onTap: () {
-                                var prevItem = selectionList.firstWhereOrNull((element) => itemText(item) == itemText(element));
-                                if (prevItem == null) {
-                                  selectionList.add(item);
-                                } else {
-                                  selectionList.removeWhere((element) => itemText(item) == itemText(element));
-                                }
-                                filteredListController.setValue(filteredListController.data);
-                                onSelect.call(selectionList);
-                              },
-                              child: itemWidget.call(item),
-                            );
-                          }
-                          return ListTile(
-                            leading: leadingIcon?.call(item),
-                            title: Text(itemText.call(item)),
-                            trailing: Checkbox(
-                              value: selectionList.firstWhereOrNull((element) => itemText(item) == itemText(element)) != null,
-                              onChanged: (value) {
-                                if (value == true) {
-                                  selectionList.add(item);
-                                } else {
-                                  selectionList.removeWhere((element) => itemText(item) == itemText(element));
-                                }
-                                filteredListController.setValue(filteredListController.data);
-                                onSelect.call(selectionList);
-                              },
-                            ),
+                  controller: filteredListController,
+                  createWidget: (con, data) {
+                    var listData = data as List<T>;
+                    return ListView.builder(
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: listData.length,
+                      itemBuilder: (context, index) {
+                        var item = listData[index];
+                        if (itemWidget != null) {
+                          return InkWell(
                             onTap: () {
-                              var prevItem = selectionList.firstWhereOrNull((element) => itemText(item) == itemText(element));
+                              var prevItem = selectionList.firstWhereOrNull(
+                                (element) =>
+                                    itemText(item) == itemText(element),
+                              );
                               if (prevItem == null) {
                                 selectionList.add(item);
                               } else {
-                                selectionList.removeWhere((element) => itemText(item) == itemText(element));
+                                selectionList.removeWhere(
+                                  (element) =>
+                                      itemText(item) == itemText(element),
+                                );
                               }
-                              filteredListController.setValue(filteredListController.data);
+                              filteredListController.setValue(
+                                filteredListController.data,
+                              );
+                              onSelect.call(selectionList);
                             },
+                            child: itemWidget.call(item),
                           );
-                        },
-                      );
-                    }),
+                        }
+                        return ListTile(
+                          leading: leadingIcon?.call(item),
+                          title: Text(itemText.call(item)),
+                          trailing: Checkbox(
+                            value:
+                                selectionList.firstWhereOrNull(
+                                  (element) =>
+                                      itemText(item) == itemText(element),
+                                ) !=
+                                null,
+                            onChanged: (value) {
+                              if (value == true) {
+                                selectionList.add(item);
+                              } else {
+                                selectionList.removeWhere(
+                                  (element) =>
+                                      itemText(item) == itemText(element),
+                                );
+                              }
+                              filteredListController.setValue(
+                                filteredListController.data,
+                              );
+                              onSelect.call(selectionList);
+                            },
+                          ),
+                          onTap: () {
+                            var prevItem = selectionList.firstWhereOrNull(
+                              (element) => itemText(item) == itemText(element),
+                            );
+                            if (prevItem == null) {
+                              selectionList.add(item);
+                            } else {
+                              selectionList.removeWhere(
+                                (element) =>
+                                    itemText(item) == itemText(element),
+                              );
+                            }
+                            filteredListController.setValue(
+                              filteredListController.data,
+                            );
+                          },
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
             ],
           ),
@@ -247,7 +294,8 @@ showPlexMultiSelection<T>(
   );
 }
 
-showPlexAutoCompleteSelectionList<T>(
+/// Shows an autocomplete selection list.
+Future<void> showPlexAutoCompleteSelectionList<T>(
   BuildContext context, {
   FocusNode? focusNode,
   required Future<List<T>> Function(String query) asyncItems,
@@ -264,7 +312,9 @@ showPlexAutoCompleteSelectionList<T>(
   String? searchedQuery;
 
   var inputController = TextEditingController();
-  var filteredListController = PlexWidgetController<List<T>>(data: List.empty());
+  var filteredListController = PlexWidgetController<List<T>>(
+    data: List.empty(),
+  );
   var loadingController = PlexWidgetController<int>(data: 0);
 
   if (focusNode == null) {
@@ -278,7 +328,9 @@ showPlexAutoCompleteSelectionList<T>(
     if (data.length < minQueryLength) return;
 
     delay(() async {
-      if (DateTime.now().difference(lastInputAt).inMilliseconds < inputDelay) return;
+      if (DateTime.now().difference(lastInputAt).inMilliseconds < inputDelay) {
+        return;
+      }
       if (query == null || query!.length < minQueryLength) return;
       if (searchedQuery == query) return;
 
@@ -290,7 +342,7 @@ showPlexAutoCompleteSelectionList<T>(
     }, delayMillis: inputDelay.toInt());
   }
 
-  // ignore: use_build_context_synchronously
+  if (!context.mounted) return;
   showModalBottomSheet(
     enableDrag: true,
     showDragHandle: true,
@@ -312,7 +364,10 @@ showPlexAutoCompleteSelectionList<T>(
                       controller: loadingController,
                       createWidget: (context, data) {
                         return PlexFormFieldInput(
-                          properties: PlexFormFieldGeneric(title: "Search", enabled: data <= 0),
+                          properties: PlexFormFieldGeneric(
+                            title: "Search",
+                            enabled: data <= 0,
+                          ),
                           inputController: inputController,
                           inputHint: "Search Here...",
                           inputFocusNode: focusNode,
@@ -333,23 +388,24 @@ showPlexAutoCompleteSelectionList<T>(
                           onSearch(inputController.text);
                         }
                       },
-                    )
-                  }
+                    ),
+                  },
                 ],
               ),
               spaceSmall(),
               PlexWidget(
-                  controller: loadingController,
-                  createWidget: (context, data) {
-                    if (data > 0) {
-                      return SizedBox(
-                        width: 50,
-                        height: 50,
-                        child: const PlexLoaderV2(),
-                      );
-                    }
-                    return Container();
-                  }),
+                controller: loadingController,
+                createWidget: (context, data) {
+                  if (data > 0) {
+                    return SizedBox(
+                      width: 50,
+                      height: 50,
+                      child: const PlexLoaderV2(),
+                    );
+                  }
+                  return Container();
+                },
+              ),
               spaceSmall(),
               Expanded(
                 child: PlexWidget(
@@ -371,7 +427,9 @@ showPlexAutoCompleteSelectionList<T>(
                           );
                         }
                         return ListTile(
-                          selectedTileColor: Colors.green.withValues(alpha: 0.25),
+                          selectedTileColor: Colors.green.withValues(
+                            alpha: 0.25,
+                          ),
                           leading: leadingIcon?.call(item),
                           title: Text(itemText.call(item)),
                           onTap: () {
@@ -392,7 +450,8 @@ showPlexAutoCompleteSelectionList<T>(
   );
 }
 
-showPlexBottomSheet({
+/// Shows a Plex-styled modal bottom sheet.
+void showPlexBottomSheet({
   required BuildContext context,
   required String title,
   required Widget Function() builder,

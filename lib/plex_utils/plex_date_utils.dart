@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+/// Date formatting helpers for Plex forms and tables.
 extension PlexDateUtils on DateTime {
   String toDateString() {
     return DateFormat("dd MMM yyyy").format(this);

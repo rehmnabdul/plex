@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:toastification/toastification.dart';
 
+/// Toast severity used by `showMessage`.
 class MessageType {
   static const MessageType info = MessageType(ToastificationType.info);
   static const MessageType success = MessageType(ToastificationType.success);
@@ -12,10 +13,15 @@ class MessageType {
   const MessageType(this.type);
 }
 
+/// Toast visual style used by `showMessage`.
 class MessageStyle {
   static const MessageStyle minimal = MessageStyle(ToastificationStyle.minimal);
-  static const MessageStyle fillColored = MessageStyle(ToastificationStyle.fillColored);
-  static const MessageStyle flatColored = MessageStyle(ToastificationStyle.flatColored);
+  static const MessageStyle fillColored = MessageStyle(
+    ToastificationStyle.fillColored,
+  );
+  static const MessageStyle flatColored = MessageStyle(
+    ToastificationStyle.flatColored,
+  );
   static const MessageStyle flat = MessageStyle(ToastificationStyle.flat);
   static const MessageStyle simple = MessageStyle(ToastificationStyle.simple);
   final ToastificationStyle style;
@@ -23,6 +29,7 @@ class MessageStyle {
   const MessageStyle(this.style);
 }
 
+/// Toast helpers that require a [BuildContext].
 extension SnackBarUtils on BuildContext {
   ///Use [showMessage] If you are not using [PlexApp], If you are using the [PlexApp] use [showMessage] without context
   String? showMessage(
@@ -41,49 +48,50 @@ extension SnackBarUtils on BuildContext {
     Widget? customIcon,
   }) {
     if (!mounted) return null;
-    return toastification.show(
-      context: this,
-      type: type.type,
-      style: style.style,
-      autoCloseDuration: autoClose ? Duration(seconds: autoCloseDurationSeconds) : null,
-      title: titleWidget ?? Text(title),
-      description: messageWidget ?? Text(message),
-      alignment: alignment,
-      direction: textDirection,
-      animationDuration: showAnimation ? Duration(milliseconds: animationDurationMillis) : null,
-      animationBuilder: showAnimation
-          ? (context, animation, alignment, child) {
-              return FadeTransition(
-                opacity: animation,
-                child: child,
-              );
-            }
-          : null,
-      icon: customIcon,
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x07000000),
-          blurRadius: 16,
-          offset: Offset(0, 16),
-          spreadRadius: 0,
+    return toastification
+        .show(
+          context: this,
+          type: type.type,
+          style: style.style,
+          autoCloseDuration: autoClose
+              ? Duration(seconds: autoCloseDurationSeconds)
+              : null,
+          title: titleWidget ?? Text(title),
+          description: messageWidget ?? Text(message),
+          alignment: alignment,
+          direction: textDirection,
+          animationDuration: showAnimation
+              ? Duration(milliseconds: animationDurationMillis)
+              : null,
+          animationBuilder: showAnimation
+              ? (context, animation, alignment, child) {
+                  return FadeTransition(opacity: animation, child: child);
+                }
+              : null,
+          icon: customIcon,
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x07000000),
+              blurRadius: 16,
+              offset: Offset(0, 16),
+              spreadRadius: 0,
+            ),
+          ],
+          showProgressBar: autoClose,
+          closeButton: const ToastCloseButton(
+            showType: CloseButtonShowType.onHover,
+          ),
+          closeOnClick: false,
+          pauseOnHover: true,
+          dragToClose: true,
+          applyBlurEffect: true,
+          callbacks: ToastificationCallbacks(
+            onCloseButtonTap: (toastItem) {
+              toastification.dismissById(toastItem.id);
+            },
+          ),
         )
-      ],
-      showProgressBar: autoClose,
-      closeButtonShowType: CloseButtonShowType.onHover,
-      closeOnClick: false,
-      pauseOnHover: true,
-      dragToClose: true,
-      applyBlurEffect: true,
-      callbacks: ToastificationCallbacks(
-        onTap: (toastItem) => print('Toast ${toastItem.id} tapped'),
-        onCloseButtonTap: (toastItem) {
-          print('Toast ${toastItem.id} close button tapped');
-          toastification.dismissById(toastItem.id);
-        },
-        onAutoCompleteCompleted: (toastItem) => print('Toast ${toastItem.id} auto complete completed'),
-        onDismissed: (toastItem) => print('Toast ${toastItem.id} dismissed'),
-      ),
-    ).id;
+        .id;
   }
 
   Future<String?> showMessageDelayed(
@@ -103,26 +111,23 @@ extension SnackBarUtils on BuildContext {
     Widget? customIcon,
   }) async {
     if (!mounted) return null;
-    return Future.delayed(
-      Duration(milliseconds: delayMilliseconds),
-      () {
-        return showMessage(
-          message,
-          title: title,
-          titleWidget: titleWidget,
-          messageWidget: messageWidget,
-          type: type,
-          style: style,
-          autoClose: autoClose,
-          autoCloseDurationSeconds: autoCloseDurationSeconds,
-          alignment: alignment,
-          textDirection: textDirection,
-          showAnimation: showAnimation,
-          animationDurationMillis: animationDurationMillis,
-          customIcon: customIcon,
-        );
-      },
-    );
+    return Future.delayed(Duration(milliseconds: delayMilliseconds), () {
+      return showMessage(
+        message,
+        title: title,
+        titleWidget: titleWidget,
+        messageWidget: messageWidget,
+        type: type,
+        style: style,
+        autoClose: autoClose,
+        autoCloseDurationSeconds: autoCloseDurationSeconds,
+        alignment: alignment,
+        textDirection: textDirection,
+        showAnimation: showAnimation,
+        animationDurationMillis: animationDurationMillis,
+        customIcon: customIcon,
+      );
+    });
   }
 
   String? showSnackBar(String message) {
@@ -130,16 +135,17 @@ extension SnackBarUtils on BuildContext {
     return showMessage(message);
   }
 
-  hideMessageById(String id) {
+  void hideMessageById(String id) {
     toastification.dismissById(id);
   }
 
-  copyToClipboard(String text, {bool showCopiedInfo = true}) {
+  void copyToClipboard(String text, {bool showCopiedInfo = true}) {
     Clipboard.setData(ClipboardData(text: text));
     if (showCopiedInfo) showSnackBar("Text copied on clipboard");
   }
 }
 
+/// Toast helpers that use the current [PlexApp] context.
 extension SnackBarUtilsOnObject on Object {
   ///Use [showMessage] without context if you are using [PlexApp]
   String showMessage(
@@ -157,48 +163,49 @@ extension SnackBarUtilsOnObject on Object {
     int animationDurationMillis = 300,
     Widget? customIcon,
   }) {
-    return toastification.show(
-      type: type.type,
-      style: style.style,
-      autoCloseDuration: autoClose ? Duration(seconds: autoCloseDurationSeconds) : null,
-      title: titleWidget ?? Text(title),
-      description: messageWidget ?? Text(message),
-      alignment: alignment,
-      direction: textDirection,
-      animationDuration: showAnimation ? Duration(milliseconds: animationDurationMillis) : null,
-      animationBuilder: showAnimation
-          ? (context, animation, alignment, child) {
-              return FadeTransition(
-                opacity: animation,
-                child: child,
-              );
-            }
-          : null,
-      icon: customIcon,
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x07000000),
-          blurRadius: 16,
-          offset: Offset(0, 16),
-          spreadRadius: 0,
+    return toastification
+        .show(
+          type: type.type,
+          style: style.style,
+          autoCloseDuration: autoClose
+              ? Duration(seconds: autoCloseDurationSeconds)
+              : null,
+          title: titleWidget ?? Text(title),
+          description: messageWidget ?? Text(message),
+          alignment: alignment,
+          direction: textDirection,
+          animationDuration: showAnimation
+              ? Duration(milliseconds: animationDurationMillis)
+              : null,
+          animationBuilder: showAnimation
+              ? (context, animation, alignment, child) {
+                  return FadeTransition(opacity: animation, child: child);
+                }
+              : null,
+          icon: customIcon,
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x07000000),
+              blurRadius: 16,
+              offset: Offset(0, 16),
+              spreadRadius: 0,
+            ),
+          ],
+          showProgressBar: autoClose,
+          closeButton: const ToastCloseButton(
+            showType: CloseButtonShowType.onHover,
+          ),
+          closeOnClick: false,
+          pauseOnHover: true,
+          dragToClose: true,
+          applyBlurEffect: true,
+          callbacks: ToastificationCallbacks(
+            onCloseButtonTap: (toastItem) {
+              toastification.dismissById(toastItem.id);
+            },
+          ),
         )
-      ],
-      showProgressBar: autoClose,
-      closeButtonShowType: CloseButtonShowType.onHover,
-      closeOnClick: false,
-      pauseOnHover: true,
-      dragToClose: true,
-      applyBlurEffect: true,
-      callbacks: ToastificationCallbacks(
-        onTap: (toastItem) => print('Toast ${toastItem.id} tapped'),
-        onCloseButtonTap: (toastItem) {
-          print('Toast ${toastItem.id} close button tapped');
-          toastification.dismissById(toastItem.id);
-        },
-        onAutoCompleteCompleted: (toastItem) => print('Toast ${toastItem.id} auto complete completed'),
-        onDismissed: (toastItem) => print('Toast ${toastItem.id} dismissed'),
-      ),
-    ).id;
+        .id;
   }
 
   String showMessageError(
@@ -260,7 +267,7 @@ extension SnackBarUtilsOnObject on Object {
     );
   }
 
-  hideMessageById(String id) {
+  void hideMessageById(String id) {
     toastification.dismissById(id);
   }
 }

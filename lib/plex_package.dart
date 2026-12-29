@@ -4,7 +4,6 @@ library;
 
 import 'dart:convert';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:plex/plex_route.dart';
@@ -23,6 +22,7 @@ import 'package:plex/plex_widget.dart';
 import 'package:plex/plex_widgets/plex_app_bar.dart';
 import 'package:plex/plex_widgets/plex_card.dart';
 import 'package:plex/plex_widgets/plex_card_glass.dart';
+import 'package:plex/plex_widgets/plex_network_image.dart';
 import 'package:plex/plex_widgets/plex_navigation_rail.dart';
 import 'package:toastification/toastification.dart';
 
@@ -30,6 +30,7 @@ import 'plex_widgets/plex_backgrounds/plex_background.dart';
 
 part 'plex_screens/plex_dashboard_screen.dart';
 
+/// In-app notification payload shown by [PlexApp].
 class PlexNotification {
   int? notificationId;
   String title;
@@ -46,6 +47,7 @@ class PlexNotification {
   });
 }
 
+/// Application title, logo, and related metadata for [PlexApp].
 class PlexAppInfo {
   PlexAppInfo({
     required this.title,
@@ -83,6 +85,7 @@ class PlexAppInfo {
   final Widget? appLogoDark;
 }
 
+/// Named route paths used by [PlexApp].
 class PlexRoutesPaths {
   PlexRoutesPaths._();
 
@@ -91,6 +94,7 @@ class PlexRoutesPaths {
 }
 
 ///PlexApp is the main app widget that will hold all your app
+/// Root application widget that wires routing, theme, and authentication.
 class PlexApp extends StatefulWidget {
   ///This color will be used to generate app theme
   final Color themeFromColor;
@@ -111,11 +115,11 @@ class PlexApp extends StatefulWidget {
   ///This [pages] list will contains all the pages routes information for Application
   final List<PlexRoute>? pages;
 
-  ///This [unknownRoute] will contains [Error404] or [NotFound] screen for Application
+  /// This [unknownRoute] contains the `Error404` or `NotFound` screen for the application.
   final PlexRoute? unknownRoute;
 
   //Authorization
-  ///Use this [trigger] to enable authorization in the applicaiton
+  /// Set this flag to enable authorization in the application.
   final bool useAuthorization;
 
   ///If [useAuthorization] is enable set the required inputs by initializing loginConfig
@@ -128,8 +132,8 @@ class PlexApp extends StatefulWidget {
 
   //Widget Callbacks
   ///Use this callback to create custom drawer navigation buttons
-  ///- Don't override or handle the [onClick] event. It will be automatically handle by the [plex]".
-  ///- To see the ripple effect [onTap] use Material Widgets like [Card] etc.
+  /// - Don't override or handle the `onClick` event. It will be automatically handled by Plex.
+  /// - To see the ripple effect of `onTap`, use Material widgets like [Card].
   final Widget Function(PlexRoute plexRoute)? generateDrawerNavigationButton;
 
   ///When plex application is initialized this method will be called
@@ -166,14 +170,24 @@ class PlexApp extends StatefulWidget {
     this.scrollBehaviour,
   }) {
     if (dashboardConfig == null && pages == null) {
-      throw Exception("Either \"DashboardConfig\" or \"Pages\" must not be null and empty");
+      throw Exception(
+        "Either \"DashboardConfig\" or \"Pages\" must not be null and empty",
+      );
     }
 
-    if (pages == null && dashboardConfig!.dashboardScreens.firstWhereOrNull((e) => e.route == appInfo.initialRoute) == null) {
-      throw Exception("\"DashboardConfig.DashboardScreens\" doesn't contain initial route");
+    if (pages == null &&
+        dashboardConfig!.dashboardScreens.firstWhereOrNull(
+              (e) => e.route == appInfo.initialRoute,
+            ) ==
+            null) {
+      throw Exception(
+        "\"DashboardConfig.DashboardScreens\" doesn't contain initial route",
+      );
     }
 
-    if (dashboardConfig == null && pages!.firstWhereOrNull((e) => appInfo.initialRoute == e.route) == null) {
+    if (dashboardConfig == null &&
+        pages!.firstWhereOrNull((e) => appInfo.initialRoute == e.route) ==
+            null) {
       throw Exception("\"Pages\" doesn't contain initial route");
     }
 
@@ -181,7 +195,9 @@ class PlexApp extends StatefulWidget {
       throw Exception("\"loginConfig\" should be unimplemented");
     }
 
-    if (PlexTheme.appTheme == null && themeFromColor.toARGB32() != const Color(0xFF007AD7).toARGB32() && themeFromImage != null) {
+    if (PlexTheme.appTheme == null &&
+        themeFromColor.toARGB32() != const Color(0xFF007AD7).toARGB32() &&
+        themeFromImage != null) {
       throw Exception("Use either \"themeFromColor\" or \"themeFromImage\"");
     }
 
@@ -196,14 +212,19 @@ class PlexApp extends StatefulWidget {
   //Public Methods and Variables
   ///Get AppLogo Based on Brightness Mode of Theme
   Widget getLogo(BuildContext context) {
-    return (PlexTheme.isDarkMode(context) ? appInfo.appLogoDark : appInfo.appLogo) ?? appInfo.appLogo;
+    return (PlexTheme.isDarkMode(context)
+            ? appInfo.appLogoDark
+            : appInfo.appLogo) ??
+        appInfo.appLogo;
   }
 
   ///Check the user is logged into the app or not
   PlexUser? getUser() {
     if (!PlexSp.instance.hasKey(PlexSp.loggedInUser)) return null;
     try {
-      return loginConfig!.userFromJson(jsonDecode(PlexSp.instance.getString(PlexSp.loggedInUser)!));
+      return loginConfig!.userFromJson(
+        jsonDecode(PlexSp.instance.getString(PlexSp.loggedInUser)!),
+      );
     } catch (e) {
       logout();
     }
@@ -220,7 +241,7 @@ class PlexApp extends StatefulWidget {
   }
 
   ///Logout the user and move user to the sign-in screen
-  logout() {
+  void logout() {
     PlexSp.instance.setString(PlexSp.loggedInUser, null);
     Plex.offAndToNamed(PlexRoutesPaths.loginPath);
     onLogout?.call();
@@ -230,19 +251,23 @@ class PlexApp extends StatefulWidget {
   bool isDashboardLoading() => _isLoadingDelegate?.call() ?? false;
 
   ///Show loading on Dashboard Screen If Available and Visible
-  showDashboardLoading() {
+  void showDashboardLoading() {
     _loadingDelegate?.call(true);
   }
 
   ///Hide loading on Dashboard Screen If Available and Visible
-  hideDashboardLoading() {
+  void hideDashboardLoading() {
     _loadingDelegate?.call(false);
   }
 
   void showAboutDialogue(BuildContext context) {
     showAboutDialog(
       context: context,
-      applicationIcon: SizedBox(width: 50, height: 50, child: PlexApp.app.getLogo(context)),
+      applicationIcon: SizedBox(
+        width: 50,
+        height: 50,
+        child: PlexApp.app.getLogo(context),
+      ),
       applicationName: PlexApp.app.appInfo.title,
       applicationVersion: PlexApp.app.appInfo.versionName,
       routeSettings: const RouteSettings(name: "/about"),
@@ -301,22 +326,26 @@ class _PlexAppState extends State<PlexApp> {
   }
 
   void initializePlex() {
-    Future(
-      () async {
-        WidgetsFlutterBinding.ensureInitialized();
-        await PlexSp.instance.initialize();
-        if (widget.themeFromImage != null) {
-          widget.imageColorScheme = await ColorScheme.fromImageProvider(provider: widget.themeFromImage!);
-        }
-        useMaterial3 = widget.forceMaterial3 ? widget.forceMaterial3 : PlexTheme.isMaterial3();
-        if (widget.forceMaterial3) PlexTheme.setMaterial3(true);
-        themeMode = PlexTheme.isDarkMode(context) ? ThemeMode.dark : ThemeMode.light;
-        widget.onInitializationComplete?.call();
-        setState(() {
-          _initialized = true;
-        });
-      },
-    );
+    Future(() async {
+      WidgetsFlutterBinding.ensureInitialized();
+      await PlexSp.instance.initialize();
+      if (widget.themeFromImage != null) {
+        widget.imageColorScheme = await ColorScheme.fromImageProvider(
+          provider: widget.themeFromImage!,
+        );
+      }
+      useMaterial3 = widget.forceMaterial3
+          ? widget.forceMaterial3
+          : PlexTheme.isMaterial3();
+      if (widget.forceMaterial3) PlexTheme.setMaterial3(true);
+      themeMode = PlexTheme.isDarkMode(context)
+          ? ThemeMode.dark
+          : ThemeMode.light;
+      widget.onInitializationComplete?.call();
+      setState(() {
+        _initialized = true;
+      });
+    });
   }
 
   @override
@@ -360,13 +389,15 @@ class _PlexAppState extends State<PlexApp> {
         builder: (context, child) {
           // Bridge unmigrated dependencies that still use package:flutter/material.dart.
           // ignore: deprecated_member_use
-          return MaterialUiCompatibilityBridge(child: child ?? const SizedBox.shrink());
+          return MaterialUiCompatibilityBridge(
+            child: child ?? const SizedBox.shrink(),
+          );
         },
         initialRoute: widget.useAuthorization
             ? PlexRoutesPaths.loginPath
             : widget.dashboardConfig != null
-                ? PlexRoutesPaths.homePath
-                : widget.appInfo.initialRoute,
+            ? PlexRoutesPaths.homePath
+            : widget.appInfo.initialRoute,
         onUnknownRoute: (settings) => MaterialPageRoute(
           settings: settings,
           builder: (context) =>
@@ -376,26 +407,29 @@ class _PlexAppState extends State<PlexApp> {
         routes: {
           if (widget.useAuthorization) ...{
             PlexRoutesPaths.loginPath: (_) => PlexLoginScreen(
-                  loginConfig: widget.loginConfig!,
-                  nextRoute: widget.appInfo.initialRoute,
-                  useScaffold: true,
-                  useBackground: widget.loginConfig!.useBackground,
-                  backgroundType: widget.loginConfig!.backgroundType,
-                ),
+              loginConfig: widget.loginConfig!,
+              nextRoute: widget.appInfo.initialRoute,
+              useScaffold: true,
+              useBackground: widget.loginConfig!.useBackground,
+              backgroundType: widget.loginConfig!.backgroundType,
+            ),
           },
           if (widget.dashboardConfig != null) ...{
             PlexRoutesPaths.homePath: (_) => PlexDashboardScreen(
-                  handleBrightnessChange,
-                  handleMaterialVersionChange,
-                  useScaffold: true,
-                  useBackground: widget.dashboardConfig!.useBackground,
-                  backgroundType: widget.dashboardConfig!.backgroundType,
-                ),
+              handleBrightnessChange,
+              handleMaterialVersionChange,
+              useScaffold: true,
+              useBackground: widget.dashboardConfig!.useBackground,
+              backgroundType: widget.dashboardConfig!.backgroundType,
+            ),
           },
-          if (widget.dashboardConfig?.dashboardScreens.where((r) => r.external).isNotEmpty ?? false) ...{
-            for (var page in widget.dashboardConfig!.dashboardScreens.where((r) => r.external)) ...{
-              page.route: (_) => page.screen.call(context),
-            }
+          if (widget.dashboardConfig?.dashboardScreens
+                  .where((r) => r.external)
+                  .isNotEmpty ??
+              false) ...{
+            for (var page in widget.dashboardConfig!.dashboardScreens.where(
+              (r) => r.external,
+            )) ...{page.route: (_) => page.screen.call(context)},
           },
           if (widget.pages?.isNotEmpty == true) ...{
             for (var page in widget.pages!) ...{

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:plex/plex_theme.dart';
 
+/// Corner highlight used to mark selected navigation items.
 class PlexHighlightWidget extends StatelessWidget {
   final Widget child;
   final Color? tagBgColor;
@@ -9,9 +10,23 @@ class PlexHighlightWidget extends StatelessWidget {
   final bool enabled;
   late final List<double?> position;
 
-  PlexHighlightWidget({super.key, required this.child, this.tagBgColor, this.size = 10, this.alignment = Alignment.topRight, this.enabled = true}) {
-    if(![Alignment.topRight, Alignment.topLeft,Alignment.bottomLeft, Alignment.bottomRight].contains(alignment)) {
-      throw Exception("Alignment must be one of the following lisr: [Alignment.topRight, Alignment.topLeft,Alignment.bottomLeft, Alignment.bottomRight]");
+  PlexHighlightWidget({
+    super.key,
+    required this.child,
+    this.tagBgColor,
+    this.size = 10,
+    this.alignment = Alignment.topRight,
+    this.enabled = true,
+  }) {
+    if (![
+      Alignment.topRight,
+      Alignment.topLeft,
+      Alignment.bottomLeft,
+      Alignment.bottomRight,
+    ].contains(alignment)) {
+      throw Exception(
+        "Alignment must be one of the following lisr: [Alignment.topRight, Alignment.topLeft,Alignment.bottomLeft, Alignment.bottomRight]",
+      );
     }
     position = calculatePosition(alignment);
   }

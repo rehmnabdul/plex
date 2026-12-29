@@ -8,6 +8,7 @@ import 'package:plex/plex_utils/plex_printer.dart';
 import 'package:plex/plex_widgets/plex_form_field_widgets.dart';
 import 'package:plex/plex_widgets/plex_shimmer.dart';
 
+/// Cell model for the legacy [PlexDataTable] widget.
 class PlexDataCell {
   late final bool isNumber;
   late final dynamic value;
@@ -22,13 +23,14 @@ class PlexDataCell {
 
   ///For custom design and handling of cell use this constructor.
   ///[value] is optional
-  ///[cell] is required for custom cell
+  /// `cell` is required for a custom cell
   PlexDataCell.custom(this.value, this.cell, {bool numberField = false}) {
     if (value == null && cell == null) value = "";
     isNumber = numberField || value is int || value is double;
   }
 }
 
+/// Simple Material data table used by older Plex screens.
 class PlexDataTable extends StatefulWidget {
   PlexDataTable({
     Key? key,
@@ -96,7 +98,7 @@ class _PlexDataTableState extends State<PlexDataTable> {
     updatedData = widget.rows;
   }
 
-  sortData(List<List<PlexDataCell>>? data) {
+  void sortData(List<List<PlexDataCell>>? data) {
     if (sortColumnIndex == null) {
       setState(() {
         updatedData = data;
@@ -108,17 +110,17 @@ class _PlexDataTableState extends State<PlexDataTable> {
       var value1 = !r1[sortColumnIndex!].isNumber
           ? r1[sortColumnIndex!].value
           : ((r1[sortColumnIndex!].value is int?)
-              ? r1[sortColumnIndex!].value as int?
-              : (r1[sortColumnIndex!].value is double?)
-                  ? r1[sortColumnIndex!].value as double?
-                  : null);
+                ? r1[sortColumnIndex!].value as int?
+                : (r1[sortColumnIndex!].value is double?)
+                ? r1[sortColumnIndex!].value as double?
+                : null);
       var value2 = !r2[sortColumnIndex!].isNumber
           ? r2[sortColumnIndex!].value
           : ((r2[sortColumnIndex!].value is int?)
-              ? r2[sortColumnIndex!].value as int?
-              : (r2[sortColumnIndex!].value is double?)
-                  ? r2[sortColumnIndex!].value as double?
-                  : null);
+                ? r2[sortColumnIndex!].value as int?
+                : (r2[sortColumnIndex!].value is double?)
+                ? r2[sortColumnIndex!].value as double?
+                : null);
       try {
         if (sortAscending) {
           return (value1).compareTo(value2);
@@ -134,7 +136,7 @@ class _PlexDataTableState extends State<PlexDataTable> {
     });
   }
 
-  filterData() {
+  void filterData() {
     var data = widget.rows;
     if (searchController.text.isNotEmpty) {
       var searchIndexes = [];
@@ -146,7 +148,9 @@ class _PlexDataTableState extends State<PlexDataTable> {
       data = data?.where((r) {
         var isOk = false;
         for (var colIndex in searchIndexes) {
-          if ((r[colIndex].value?.toString() ?? "").toLowerCase().contains(searchController.text.toLowerCase())) {
+          if ((r[colIndex].value?.toString() ?? "").toLowerCase().contains(
+            searchController.text.toLowerCase(),
+          )) {
             isOk = true;
             break;
           }
@@ -168,12 +172,21 @@ class _PlexDataTableState extends State<PlexDataTable> {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: PlexDim.medium, vertical: PlexDim.small),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: PlexDim.medium,
+                  vertical: PlexDim.small,
+                ),
                 child: Row(
                   children: [
                     SegmentedButton<int>(
                       segments: [
-                        for (var i = 0; i < widget.columns.length; i++) ...{ButtonSegment(value: i, label: Text(widget.columns[i].value!), enabled: true)},
+                        for (var i = 0; i < widget.columns.length; i++) ...{
+                          ButtonSegment(
+                            value: i,
+                            label: Text(widget.columns[i].value!),
+                            enabled: true,
+                          ),
+                        },
                       ],
                       selected: searchColumnIndexes,
                       emptySelectionAllowed: true,
@@ -188,7 +201,9 @@ class _PlexDataTableState extends State<PlexDataTable> {
               ),
             ),
           },
-          if (widget.enableSearch || widget.enablePrint || widget.onRefresh != null) ...{
+          if (widget.enableSearch ||
+              widget.enablePrint ||
+              widget.onRefresh != null) ...{
             Padding(
               padding: const EdgeInsets.symmetric(vertical: PlexDim.small),
               child: Row(
@@ -196,7 +211,10 @@ class _PlexDataTableState extends State<PlexDataTable> {
                   Expanded(
                     child: widget.enableSearch
                         ? PlexFormFieldInput(
-                            properties: PlexFormFieldGeneric(title: "Search...", useMargin: false),
+                            properties: PlexFormFieldGeneric(
+                              title: "Search...",
+                              useMargin: false,
+                            ),
                             inputController: searchController,
                             inputHint: "Type here to search whole data...",
                             inputOnChange: (value) {
@@ -224,7 +242,7 @@ class _PlexDataTableState extends State<PlexDataTable> {
                           updatedData ?? List.empty(),
                         );
                         if (path == null) {
-                          context.showSnackBar(path);
+                          context.showSnackBar("Report was not saved");
                         }
                         context.showSnackBar("Report saved at \"$path\"");
                       },
@@ -274,22 +292,28 @@ class _PlexDataTableState extends State<PlexDataTable> {
                               ),
                             ),
                           ),
-                        )
+                        ),
                       ],
                     ),
                   ),
                 } else ...{
                   ...?updatedData?.map(
                     (row) => DataRow(
-                      color: isAlternate++ % 2 == 0 ? widget.alternateColor?.getMaterialState() : null,
+                      color: isAlternate++ % 2 == 0
+                          ? widget.alternateColor?.getMaterialState()
+                          : null,
                       cells: [
                         ...row.map(
                           (data) => DataCell(
-                            data.cell?.child ?? Text(data.value?.toString() ?? "N/A"),
-                            onTap: data.cell?.onTap ??
+                            data.cell?.child ??
+                                Text(data.value?.toString() ?? "N/A"),
+                            onTap:
+                                data.cell?.onTap ??
                                 () {
                                   if (widget.enableCopy) {
-                                    context.copyToClipboard(data.value?.toString() ?? "N/A");
+                                    context.copyToClipboard(
+                                      data.value?.toString() ?? "N/A",
+                                    );
                                   }
                                 },
                             showEditIcon: data.cell?.showEditIcon ?? false,
@@ -299,18 +323,18 @@ class _PlexDataTableState extends State<PlexDataTable> {
                             onTapDown: data.cell?.onTapDown,
                             placeholder: data.cell?.placeholder ?? false,
                           ),
-                        )
+                        ),
                       ],
                     ),
                   ),
-                }
+                },
               ],
             ),
           ),
           if (updatedData != null && updatedData!.isEmpty) ...{
             spaceMedium(),
             const Text("No Data Available", textAlign: TextAlign.center),
-          }
+          },
         ],
       ),
     );

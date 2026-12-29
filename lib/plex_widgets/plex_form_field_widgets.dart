@@ -8,22 +8,16 @@ import 'package:plex/plex_utils/plex_messages.dart';
 import 'package:plex/plex_widget.dart';
 import 'package:plex/plex_widgets/plex_selection_list.dart';
 
-enum PlexFormFieldDateType {
-  typeDate,
-  typeTime,
-  typeDateTime,
-}
+/// Date picker mode for [PlexFormFieldDate].
+enum PlexFormFieldDateType { typeDate, typeTime, typeDateTime }
 
-enum PlexButtonType {
-  elevated,
-  text,
-  outlined,
-  filled,
-  filledTonal,
-}
+/// Material button variant used by [PlexFormFieldButton].
+enum PlexButtonType { elevated, text, outlined, filled, filledTonal }
 
+/// Size token used by [PlexFormFieldButton].
 enum PlexButtonSize { sm, md, lg }
 
+/// Shared title, helper, and enabled state for form field widgets.
 class PlexFormFieldGeneric {
   final String? title;
   final bool enabled;
@@ -38,25 +32,35 @@ class PlexFormFieldGeneric {
     this.helperText,
     this.useMargin = true,
     this.cornerRadius = PlexDim.small,
-    this.margin = const EdgeInsets.symmetric(horizontal: PlexDim.medium, vertical: PlexDim.small),
+    this.margin = const EdgeInsets.symmetric(
+      horizontal: PlexDim.medium,
+      vertical: PlexDim.small,
+    ),
   });
 
   const PlexFormFieldGeneric.empty()
-      : title = null,
-        helperText = null,
-        enabled = true,
-        useMargin = true,
-        cornerRadius = PlexDim.small,
-        margin = const EdgeInsets.symmetric(horizontal: PlexDim.medium, vertical: PlexDim.small);
+    : title = null,
+      helperText = null,
+      enabled = true,
+      useMargin = true,
+      cornerRadius = PlexDim.small,
+      margin = const EdgeInsets.symmetric(
+        horizontal: PlexDim.medium,
+        vertical: PlexDim.small,
+      );
 
   const PlexFormFieldGeneric.title(this.title)
-      : helperText = null,
-        enabled = true,
-        useMargin = true,
-        cornerRadius = PlexDim.small,
-        margin = const EdgeInsets.symmetric(horizontal: PlexDim.medium, vertical: PlexDim.small);
+    : helperText = null,
+      enabled = true,
+      useMargin = true,
+      cornerRadius = PlexDim.small,
+      margin = const EdgeInsets.symmetric(
+        horizontal: PlexDim.medium,
+        vertical: PlexDim.small,
+      );
 }
 
+/// Text input form field.
 class PlexFormFieldInput extends StatelessWidget {
   const PlexFormFieldInput({
     super.key,
@@ -96,48 +100,52 @@ class PlexFormFieldInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var inputWidget = PlexWidget(
-        controller: errorController ?? PlexWidgetController(),
-        createWidget: (context, data) {
-          return TextField(
-            enabled: properties.enabled,
-            controller: inputController,
-            keyboardType: inputKeyboardType,
-            textInputAction: inputAction ?? TextInputAction.next,
-            onSubmitted: (c) {
-              inputOnSubmit?.call(c.toString());
-            },
-            onChanged: (c) {
-              inputOnChange?.call(c.toString());
-            },
-            maxLines: isPassword ? 1 : maxLines,
-            minLines: isPassword ? 1 : minLines,
-            maxLength: maxInputLength,
-            maxLengthEnforcement: MaxLengthEnforcement.enforced,
-            focusNode: inputFocusNode,
-            obscureText: isPassword,
-            decoration: InputDecoration(
-              border: OutlineInputBorder(gapPadding: PlexDim.smallest, borderRadius: BorderRadius.all(Radius.circular(properties.cornerRadius.toDouble()))),
-              hintText: inputHint,
-              prefixIcon: prefixIcon,
-              suffixIcon: suffixIcon,
-              labelText: properties.title ?? "",
-              helperText: properties.helperText,
-              errorText: errorController?.data?.toString(),
-              filled: true,
+      controller: errorController ?? PlexWidgetController(),
+      createWidget: (context, data) {
+        return TextField(
+          enabled: properties.enabled,
+          controller: inputController,
+          keyboardType: inputKeyboardType,
+          textInputAction: inputAction ?? TextInputAction.next,
+          onSubmitted: (c) {
+            inputOnSubmit?.call(c.toString());
+          },
+          onChanged: (c) {
+            inputOnChange?.call(c.toString());
+          },
+          maxLines: isPassword ? 1 : maxLines,
+          minLines: isPassword ? 1 : minLines,
+          maxLength: maxInputLength,
+          maxLengthEnforcement: MaxLengthEnforcement.enforced,
+          focusNode: inputFocusNode,
+          obscureText: isPassword,
+          decoration: InputDecoration(
+            border: OutlineInputBorder(
+              gapPadding: PlexDim.smallest,
+              borderRadius: BorderRadius.all(
+                Radius.circular(properties.cornerRadius.toDouble()),
+              ),
             ),
-          );
-        });
+            hintText: inputHint,
+            prefixIcon: prefixIcon,
+            suffixIcon: suffixIcon,
+            labelText: properties.title ?? "",
+            helperText: properties.helperText,
+            errorText: errorController?.data?.toString(),
+            filled: true,
+          ),
+        );
+      },
+    );
 
     if (properties.useMargin) {
-      return Padding(
-        padding: properties.margin,
-        child: inputWidget,
-      );
+      return Padding(padding: properties.margin, child: inputWidget);
     }
     return inputWidget;
   }
 }
 
+/// Date or time form field.
 class PlexFormFieldDate extends StatelessWidget {
   PlexFormFieldDate({
     super.key,
@@ -162,7 +170,8 @@ class PlexFormFieldDate extends StatelessWidget {
   PlexWidgetController<DateTime?>? _selectionController;
 
   PlexWidgetController<DateTime?> getController() {
-    _selectionController ??= (selectionController ?? PlexWidgetController<DateTime?>());
+    _selectionController ??=
+        (selectionController ?? PlexWidgetController<DateTime?>());
     return _selectionController!;
   }
 
@@ -171,11 +180,19 @@ class PlexFormFieldDate extends StatelessWidget {
     Widget inputWidget = Container(
       decoration: BoxDecoration(
         color: PlexTheme.getActiveTheme(context).splashColor,
-        border: Border.all(color: errorController?.data != null ? PlexTheme.inputErrorColor : Theme.of(context).colorScheme.outline, width: 1),
+        border: Border.all(
+          color: errorController?.data != null
+              ? PlexTheme.inputErrorColor
+              : Theme.of(context).colorScheme.outline,
+          width: 1,
+        ),
         borderRadius: BorderRadius.circular(properties.cornerRadius),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: PlexDim.small, vertical: PlexDim.smallest),
+        padding: const EdgeInsets.symmetric(
+          horizontal: PlexDim.small,
+          vertical: PlexDim.smallest,
+        ),
         child: Row(
           children: [
             Expanded(
@@ -204,11 +221,15 @@ class PlexFormFieldDate extends StatelessWidget {
                       } else if (type == PlexFormFieldDateType.typeTime) {
                         showTimePicker(
                           context: context,
-                          initialTime: TimeOfDay.fromDateTime(getController().data ?? DateTime.now()),
+                          initialTime: TimeOfDay.fromDateTime(
+                            getController().data ?? DateTime.now(),
+                          ),
                           useRootNavigator: true,
                         ).then((value) {
+                          if (!context.mounted) return;
                           if (value != null) {
-                            DateTime dateTime = getController().data ?? DateTime.now();
+                            DateTime dateTime =
+                                getController().data ?? DateTime.now();
                             dateTime = DateTime(
                               dateTime.year,
                               dateTime.month,
@@ -216,12 +237,18 @@ class PlexFormFieldDate extends StatelessWidget {
                               value.hour,
                               value.minute,
                             );
-                            if (minDatetime != null && dateTime.isBefore(minDatetime!)) {
-                              context.showMessageError("Invalid Time Selection");
+                            if (minDatetime != null &&
+                                dateTime.isBefore(minDatetime!)) {
+                              context.showMessageError(
+                                "Invalid Time Selection",
+                              );
                               return;
                             }
-                            if (maxDatetime != null && dateTime.isAfter(maxDatetime!)) {
-                              context.showMessageError("Invalid Time Selection");
+                            if (maxDatetime != null &&
+                                dateTime.isAfter(maxDatetime!)) {
+                              context.showMessageError(
+                                "Invalid Time Selection",
+                              );
                               return;
                             }
                             getController().setValue(dateTime as DateTime?);
@@ -236,6 +263,7 @@ class PlexFormFieldDate extends StatelessWidget {
                           lastDate: maxDatetime ?? DateTime(5000, 12, 31),
                           useRootNavigator: true,
                         ).then((selectedDate) {
+                          if (!context.mounted) return;
                           if (selectedDate != null) {
                             showTimePicker(
                               context: context,
@@ -243,11 +271,13 @@ class PlexFormFieldDate extends StatelessWidget {
                               useRootNavigator: true,
                               builder: (context, child) {
                                 return MediaQuery(
-                                  data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+                                  data: MediaQuery.of(context)
+                                      .copyWith(alwaysUse24HourFormat: true),
                                   child: child!,
                                 );
                               },
                             ).then((value) {
+                              if (!context.mounted) return;
                               if (value != null) {
                                 var dateTime = DateTime(
                                   selectedDate.year,
@@ -256,12 +286,18 @@ class PlexFormFieldDate extends StatelessWidget {
                                   value.hour,
                                   value.minute,
                                 );
-                                if (minDatetime != null && dateTime.isBefore(minDatetime!)) {
-                                  context.showMessageError("Invalid Time Selection");
+                                if (minDatetime != null &&
+                                    dateTime.isBefore(minDatetime!)) {
+                                  context.showMessageError(
+                                    "Invalid Time Selection",
+                                  );
                                   return;
                                 }
-                                if (maxDatetime != null && dateTime.isAfter(maxDatetime!)) {
-                                  context.showMessageError("Invalid Time Selection");
+                                if (maxDatetime != null &&
+                                    dateTime.isAfter(maxDatetime!)) {
+                                  context.showMessageError(
+                                    "Invalid Time Selection",
+                                  );
                                   return;
                                 }
                                 getController().setValue(dateTime as DateTime?);
@@ -277,14 +313,17 @@ class PlexFormFieldDate extends StatelessWidget {
                       text: type == PlexFormFieldDateType.typeDate
                           ? (data as DateTime?)?.toDateString()
                           : type == PlexFormFieldDateType.typeTime
-                              ? (data as DateTime?)?.toTimeString()
-                              : type == PlexFormFieldDateType.typeDateTime
-                                  ? (data as DateTime?)?.toDateTimeString()
-                                  : "N/A",
+                          ? (data as DateTime?)?.toTimeString()
+                          : type == PlexFormFieldDateType.typeDateTime
+                          ? (data as DateTime?)?.toDateTimeString()
+                          : "N/A",
                     ),
                     decoration: InputDecoration(
                       border: InputBorder.none,
-                      prefixIcon: const Icon(Icons.calendar_month_outlined, color: Colors.grey),
+                      prefixIcon: const Icon(
+                        Icons.calendar_month_outlined,
+                        color: Colors.grey,
+                      ),
                       labelText: properties.title ?? "",
                       helperText: properties.helperText,
                       errorText: errorController?.data?.toString(),
@@ -294,7 +333,7 @@ class PlexFormFieldDate extends StatelessWidget {
                 },
               ),
             ),
-            if(cancellable) ...{
+            if (cancellable) ...{
               IconButton(
                 icon: const Icon(Icons.close),
                 color: Colors.grey,
@@ -303,7 +342,7 @@ class PlexFormFieldDate extends StatelessWidget {
                 },
               ),
               // const Icon(Icons.arrow_drop_down, color: Colors.grey),
-            }
+            },
           ],
         ),
       ),
@@ -321,9 +360,17 @@ class PlexFormFieldDate extends StatelessWidget {
               inputWidget,
               if (errorController!.data != null) ...{
                 Padding(
-                  padding: EdgeInsets.only(left: PlexDim.medium, right: PlexDim.medium, top: PlexDim.small),
-                  child: Text(errorController!.data!.toString(), textAlign: TextAlign.left, style: TextStyle(color: PlexTheme.inputErrorColor)),
-                )
+                  padding: EdgeInsets.only(
+                    left: PlexDim.medium,
+                    right: PlexDim.medium,
+                    top: PlexDim.small,
+                  ),
+                  child: Text(
+                    errorController!.data!.toString(),
+                    textAlign: TextAlign.left,
+                    style: TextStyle(color: PlexTheme.inputErrorColor),
+                  ),
+                ),
               },
             ],
           );
@@ -334,32 +381,31 @@ class PlexFormFieldDate extends StatelessWidget {
     }
 
     if (properties.useMargin) {
-      return Padding(
-        padding: properties.margin,
-        child: finalWidget,
-      );
+      return Padding(padding: properties.margin, child: finalWidget);
     }
     return finalWidget;
   }
 }
 
+/// Single-select dropdown form field.
 class PlexFormFieldDropdown<T> extends StatelessWidget {
-  PlexFormFieldDropdown(
-      {super.key,
-      this.properties = const PlexFormFieldGeneric.empty(),
-      this.dropdownItems,
-      this.dropDownLeadingIcon,
-      this.dropdownAsyncItems,
-      this.dropdownItemWidget,
-      this.dropdownOnSearch,
-      this.dropdownItemAsString,
-      this.dropdownItemOnSelect,
-      this.dropdownSelectionController,
-      this.dropdownCustomOnTap,
-      this.searchInputFocusNode,
-      this.noDataText = "N/A",
-      this.initialSelection,
-      this.showClearButton = false});
+  PlexFormFieldDropdown({
+    super.key,
+    this.properties = const PlexFormFieldGeneric.empty(),
+    this.dropdownItems,
+    this.dropDownLeadingIcon,
+    this.dropdownAsyncItems,
+    this.dropdownItemWidget,
+    this.dropdownOnSearch,
+    this.dropdownItemAsString,
+    this.dropdownItemOnSelect,
+    this.dropdownSelectionController,
+    this.dropdownCustomOnTap,
+    this.searchInputFocusNode,
+    this.noDataText = "N/A",
+    this.initialSelection,
+    this.showClearButton = false,
+  });
 
   final PlexFormFieldGeneric properties;
   final List<T>? dropdownItems;
@@ -377,11 +423,13 @@ class PlexFormFieldDropdown<T> extends StatelessWidget {
 
   bool _initialized = false;
 
-  String Function(dynamic item)? dropdownItemAsString = (item) => item.toString();
+  String Function(dynamic item)? dropdownItemAsString = (item) =>
+      item.toString();
   PlexWidgetController<T?>? _dropdownSelectionController;
 
   PlexWidgetController<T?> getDropDownController() {
-    _dropdownSelectionController ??= (dropdownSelectionController ?? PlexWidgetController<T?>());
+    _dropdownSelectionController ??=
+        (dropdownSelectionController ?? PlexWidgetController<T?>());
     if (!_initialized && initialSelection != null) {
       _dropdownSelectionController!.setValue(initialSelection);
       _initialized = true;
@@ -419,13 +467,17 @@ class PlexFormFieldDropdown<T> extends StatelessWidget {
       //   ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
       child: Container(
         decoration: BoxDecoration(
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 1,
-            ),
-            borderRadius: BorderRadius.circular(properties.cornerRadius)),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outline,
+            width: 1,
+          ),
+          borderRadius: BorderRadius.circular(properties.cornerRadius),
+        ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: PlexDim.small, vertical: PlexDim.small),
+          padding: const EdgeInsets.symmetric(
+            horizontal: PlexDim.small,
+            vertical: PlexDim.small,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -436,9 +488,20 @@ class PlexFormFieldDropdown<T> extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (properties.title != null) ...{
-                          Text("${properties.title}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: PlexDim.small)),
+                          Text(
+                            "${properties.title}",
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: PlexDim.small,
+                            ),
+                          ),
                         },
-                        Text(data != null ? dropdownItemAsString?.call(data) ?? data.toString() : noDataText),
+                        Text(
+                          data != null
+                              ? dropdownItemAsString?.call(data) ??
+                                    data.toString()
+                              : noDataText,
+                        ),
                       ],
                     );
                   },
@@ -453,7 +516,7 @@ class PlexFormFieldDropdown<T> extends StatelessWidget {
                     getDropDownController().setValue(null);
                   },
                 ),
-              }
+              },
             ],
           ),
         ),
@@ -461,15 +524,13 @@ class PlexFormFieldDropdown<T> extends StatelessWidget {
     );
 
     if (properties.useMargin) {
-      return Padding(
-        padding: properties.margin,
-        child: inputWidget,
-      );
+      return Padding(padding: properties.margin, child: inputWidget);
     }
     return inputWidget;
   }
 }
 
+/// Multi-select form field.
 class PlexFormFieldMultiSelect<T> extends StatelessWidget {
   PlexFormFieldMultiSelect({
     super.key,
@@ -505,14 +566,17 @@ class PlexFormFieldMultiSelect<T> extends StatelessWidget {
   PlexWidgetController<List<T>?>? _multiSelectionController;
 
   PlexWidgetController<List<T>?> getMultiselectController() {
-    if (_multiSelectionController == null || _multiSelectionController!.isDisposed) {
-      _multiSelectionController = (multiSelectionController ?? PlexWidgetController<List<T>?>());
+    if (_multiSelectionController == null ||
+        _multiSelectionController!.isDisposed) {
+      _multiSelectionController =
+          (multiSelectionController ?? PlexWidgetController<List<T>?>());
       _multiSelectionController!.setValue(multiInitialSelection?.cast<T>());
     }
     return _multiSelectionController!;
   }
 
-  String getItemAsString(T item) => dropdownItemAsString?.call(item) ?? item.toString();
+  String getItemAsString(T item) =>
+      dropdownItemAsString?.call(item) ?? item.toString();
 
   @override
   Widget build(BuildContext context) {
@@ -543,13 +607,17 @@ class PlexFormFieldMultiSelect<T> extends StatelessWidget {
       },
       child: Container(
         decoration: BoxDecoration(
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 1,
-            ),
-            borderRadius: BorderRadius.circular(properties.cornerRadius)),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outline,
+            width: 1,
+          ),
+          borderRadius: BorderRadius.circular(properties.cornerRadius),
+        ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: PlexDim.small, vertical: PlexDim.small),
+          padding: const EdgeInsets.symmetric(
+            horizontal: PlexDim.small,
+            vertical: PlexDim.small,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -561,7 +629,13 @@ class PlexFormFieldMultiSelect<T> extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (properties.title != null) ...{
-                          Text("${properties.title}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: PlexDim.small)),
+                          Text(
+                            "${properties.title}",
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: PlexDim.small,
+                            ),
+                          ),
                         },
                         spaceSmall(),
                         Wrap(
@@ -573,7 +647,10 @@ class PlexFormFieldMultiSelect<T> extends StatelessWidget {
                                   customMultiSelectedWidget?.call(e) ??
                                   Chip(
                                     elevation: PlexDim.small,
-                                    avatar: Icon(Icons.check_circle, color: Colors.green.shade500),
+                                    avatar: Icon(
+                                      Icons.check_circle,
+                                      color: Colors.green.shade500,
+                                    ),
                                     label: Text(getItemAsString(e)),
                                   ),
                             ),
@@ -593,15 +670,13 @@ class PlexFormFieldMultiSelect<T> extends StatelessWidget {
     );
 
     if (properties.useMargin) {
-      return Padding(
-        padding: properties.margin,
-        child: inputWidget,
-      );
+      return Padding(padding: properties.margin, child: inputWidget);
     }
     return inputWidget;
   }
 }
 
+/// Autocomplete form field.
 class PlexFormFieldAutoComplete<T> extends StatelessWidget {
   PlexFormFieldAutoComplete({
     super.key,
@@ -635,7 +710,8 @@ class PlexFormFieldAutoComplete<T> extends StatelessWidget {
   PlexWidgetController<T?>? _dropdownSelectionController;
 
   PlexWidgetController<T?> getDropDownController() {
-    _dropdownSelectionController ??= (dropdownSelectionController ?? PlexWidgetController<T?>());
+    _dropdownSelectionController ??=
+        (dropdownSelectionController ?? PlexWidgetController<T?>());
     return _dropdownSelectionController!;
   }
 
@@ -645,13 +721,17 @@ class PlexFormFieldAutoComplete<T> extends StatelessWidget {
       onTap: () => onFieldTap(context),
       child: Container(
         decoration: BoxDecoration(
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline,
-              width: 1,
-            ),
-            borderRadius: BorderRadius.circular(properties.cornerRadius)),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outline,
+            width: 1,
+          ),
+          borderRadius: BorderRadius.circular(properties.cornerRadius),
+        ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: PlexDim.small, vertical: PlexDim.small),
+          padding: const EdgeInsets.symmetric(
+            horizontal: PlexDim.small,
+            vertical: PlexDim.small,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -662,9 +742,20 @@ class PlexFormFieldAutoComplete<T> extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (properties.title != null) ...{
-                          Text("${properties.title}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: PlexDim.small)),
+                          Text(
+                            "${properties.title}",
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: PlexDim.small,
+                            ),
+                          ),
                         },
-                        Text(data != null ? dropdownItemAsString?.call(data) ?? data.toString() : noDataText),
+                        Text(
+                          data != null
+                              ? dropdownItemAsString?.call(data) ??
+                                    data.toString()
+                              : noDataText,
+                        ),
                       ],
                     );
                   },
@@ -678,16 +769,13 @@ class PlexFormFieldAutoComplete<T> extends StatelessWidget {
     );
 
     if (properties.useMargin) {
-      return Padding(
-        padding: properties.margin,
-        child: inputWidget,
-      );
+      return Padding(padding: properties.margin, child: inputWidget);
     }
 
     return inputWidget;
   }
 
-  onFieldTap(BuildContext context) {
+  void onFieldTap(BuildContext context) {
     if (!properties.enabled) return;
 
     if (dropdownCustomOnTap != null) {
@@ -712,6 +800,7 @@ class PlexFormFieldAutoComplete<T> extends StatelessWidget {
   }
 }
 
+/// Button form field with Plex size and variant tokens.
 class PlexFormFieldButton extends StatelessWidget {
   /// Creates a unified button widget.
   ///
@@ -754,11 +843,9 @@ class PlexFormFieldButton extends StatelessWidget {
   Widget build(BuildContext context) {
     // Default style with elevation
     final defaultStyle = ButtonStyle(
-      elevation: WidgetStateProperty.resolveWith(
-            (states) {
-          return states.contains(WidgetState.disabled) ? 0 : PlexDim.small;
-        },
-      ),
+      elevation: WidgetStateProperty.resolveWith((states) {
+        return states.contains(WidgetState.disabled) ? 0 : PlexDim.small;
+      }),
     );
 
     // Create the appropriate button based on buttonType
@@ -814,7 +901,9 @@ class PlexFormFieldButton extends StatelessWidget {
             style: buttonStyle ?? defaultStyle,
             onPressed: properties.enabled ? () => buttonClick?.call() : null,
             icon: isIconButton() ? null : buttonIcon!,
-            label: properties.title != null ? Text(properties.title ?? "") : buttonIcon!,
+            label: properties.title != null
+                ? Text(properties.title ?? "")
+                : buttonIcon!,
           );
         case PlexButtonType.text:
           return TextButton.icon(
@@ -822,7 +911,9 @@ class PlexFormFieldButton extends StatelessWidget {
             style: buttonStyle,
             onPressed: properties.enabled ? () => buttonClick?.call() : null,
             icon: isIconButton() ? null : buttonIcon!,
-            label: properties.title != null ? Text(properties.title ?? "") : buttonIcon!,
+            label: properties.title != null
+                ? Text(properties.title ?? "")
+                : buttonIcon!,
           );
         case PlexButtonType.outlined:
           return OutlinedButton.icon(
@@ -830,7 +921,9 @@ class PlexFormFieldButton extends StatelessWidget {
             style: buttonStyle,
             onPressed: properties.enabled ? () => buttonClick?.call() : null,
             icon: isIconButton() ? null : buttonIcon!,
-            label: properties.title != null ? Text(properties.title ?? "") : buttonIcon!,
+            label: properties.title != null
+                ? Text(properties.title ?? "")
+                : buttonIcon!,
           );
         case PlexButtonType.filled:
           return FilledButton.icon(
@@ -838,7 +931,9 @@ class PlexFormFieldButton extends StatelessWidget {
             style: buttonStyle,
             onPressed: properties.enabled ? () => buttonClick?.call() : null,
             icon: isIconButton() ? null : buttonIcon!,
-            label: properties.title != null ? Text(properties.title ?? "") : buttonIcon!,
+            label: properties.title != null
+                ? Text(properties.title ?? "")
+                : buttonIcon!,
           );
         case PlexButtonType.filledTonal:
           return FilledButton.tonalIcon(
@@ -846,7 +941,9 @@ class PlexFormFieldButton extends StatelessWidget {
             style: buttonStyle,
             onPressed: properties.enabled ? () => buttonClick?.call() : null,
             icon: isIconButton() ? null : buttonIcon!,
-            label: properties.title != null ? Text(properties.title ?? "") : buttonIcon!,
+            label: properties.title != null
+                ? Text(properties.title ?? "")
+                : buttonIcon!,
           );
       }
     }
@@ -860,10 +957,7 @@ class PlexFormFieldButton extends StatelessWidget {
 
     // Apply margin if needed
     if (properties.useMargin) {
-      return Padding(
-        padding: properties.margin,
-        child: buttonWidget,
-      );
+      return Padding(padding: properties.margin, child: buttonWidget);
     }
 
     return buttonWidget;

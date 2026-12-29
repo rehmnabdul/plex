@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -8,22 +7,30 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:plex/plex_compat/plex_fs.dart';
 import 'package:plex/plex_utils/plex_dimensions.dart';
 import 'package:plex/plex_utils/plex_xlsx.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart';
 
+/// Builds and saves Excel, PDF, and CSV exports for Plex tables.
 class PlexPrinter {
   PlexPrinter._();
 
   /// Builds an .xlsx workbook in memory. Does not prompt to save.
   /// Plex-owned OOXML path used by [PlexDataGrid]. Does not use Syncfusion.
   static List<int> buildExcelBytes(
-      String title, List<dynamic> columns, List<List<dynamic>> rows) {
+    String title,
+    List<dynamic> columns,
+    List<List<dynamic>> rows,
+  ) {
     return PlexXlsx.build(title: title, columns: columns, rows: rows);
   }
 
-  static printExcel(
-      String title, List<dynamic> columns, List<List<dynamic>> rows) async {
+  static Future<String?> printExcel(
+    String title,
+    List<dynamic> columns,
+    List<List<dynamic>> rows,
+  ) async {
     var workbook = Workbook();
 
     final Worksheet productionSheet = workbook.worksheets[0];
@@ -35,7 +42,11 @@ class PlexPrinter {
     var endColumn = columns.length;
 
     final Range productionRange6 = productionSheet.getRangeByIndex(
-        productionRowNumber, 1, productionRowNumber, endColumn);
+      productionRowNumber,
+      1,
+      productionRowNumber,
+      endColumn,
+    );
     productionRange6.cellStyle.fontSize = PlexFontSize.smallest;
     productionRange6.cellStyle.bold = true;
     productionRange6.cellStyle.backColorRgb = Colors.grey;
@@ -64,17 +75,19 @@ class PlexPrinter {
         .getRangeByIndex(1, 1, productionLastRow, endColumn)
         .autoFitColumns();
     productionSheet
-        .getRangeByIndex(1, 1, productionLastRow, endColumn)
-        .cellStyle
-        .borders
-        .bottom
-        .lineStyle = LineStyle.dashed;
+            .getRangeByIndex(1, 1, productionLastRow, endColumn)
+            .cellStyle
+            .borders
+            .bottom
+            .lineStyle =
+        LineStyle.dashed;
     productionSheet
-        .getRangeByIndex(1, 1, productionLastRow, endColumn)
-        .cellStyle
-        .borders
-        .bottom
-        .colorRgb = Colors.grey;
+            .getRangeByIndex(1, 1, productionLastRow, endColumn)
+            .cellStyle
+            .borders
+            .bottom
+            .colorRgb =
+        Colors.grey;
 
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
@@ -84,14 +97,20 @@ class PlexPrinter {
 
   /// Builds a simple table PDF and saves it via [savePdfFile].
   static Future<String?> printPdf(
-      String title, List<dynamic> columns, List<List<dynamic>> rows) async {
+    String title,
+    List<dynamic> columns,
+    List<List<dynamic>> rows,
+  ) async {
     final List<int> bytes = buildTablePdf(title, columns, rows);
     return await savePdfFile(title, bytes);
   }
 
   /// Plex-owned table PDF (Helvetica / WinAnsi). No Syncfusion DataGrid.
   static List<int> buildTablePdf(
-      String title, List<dynamic> columns, List<List<dynamic>> rows) {
+    String title,
+    List<dynamic> columns,
+    List<List<dynamic>> rows,
+  ) {
     return _PlexTablePdf.build(title, columns, rows);
   }
 
@@ -103,14 +122,14 @@ class PlexPrinter {
       fileSaveTask = FileSaver.instance.saveAs(
         name: "$title.$ext",
         bytes: Uint8List.fromList(bytes),
-        ext: ext,
+        fileExtension: ext,
         mimeType: MimeType.microsoftExcel,
       );
     } else {
       fileSaveTask = FileSaver.instance.saveFile(
         name: title,
         bytes: Uint8List.fromList(bytes),
-        ext: ext,
+        fileExtension: ext,
         mimeType: MimeType.microsoftExcel,
       );
     }
@@ -118,14 +137,13 @@ class PlexPrinter {
     final result = await fileSaveTask;
 
     if (kDebugMode) {
-      print(result ?? "Unable to save file");
+      debugPrint(result ?? "Unable to save file");
     }
 
     if (result == null) {
       return null;
     }
-    var filePath = File(result).absolute.path;
-    return filePath;
+    return plexAbsolutePath(result);
   }
 
   static Future<String?> savePdfFile(String title, List<int> bytes) async {
@@ -136,14 +154,14 @@ class PlexPrinter {
       fileSaveTask = FileSaver.instance.saveAs(
         name: "$title.$ext",
         bytes: Uint8List.fromList(bytes),
-        ext: ext,
+        fileExtension: ext,
         mimeType: MimeType.pdf,
       );
     } else {
       fileSaveTask = FileSaver.instance.saveFile(
         name: title,
         bytes: Uint8List.fromList(bytes),
-        ext: ext,
+        fileExtension: ext,
         mimeType: MimeType.pdf,
       );
     }
@@ -151,14 +169,13 @@ class PlexPrinter {
     final result = await fileSaveTask;
 
     if (kDebugMode) {
-      print(result ?? "Unable to save file");
+      debugPrint(result ?? "Unable to save file");
     }
 
     if (result == null) {
       return null;
     }
-    var filePath = File(result).absolute.path;
-    return filePath;
+    return plexAbsolutePath(result);
   }
 
   /// RFC 4180 CSV from headers and row values. Does not prompt to save.
@@ -176,7 +193,10 @@ class PlexPrinter {
   }
 
   static Future<String?> printCsv(
-      String title, List<dynamic> columns, List<List<dynamic>> rows) async {
+    String title,
+    List<dynamic> columns,
+    List<List<dynamic>> rows,
+  ) async {
     final List<int> bytes = utf8.encode(buildCsv(columns, rows));
     return await saveCsvFile(title, bytes);
   }
@@ -189,14 +209,14 @@ class PlexPrinter {
       fileSaveTask = FileSaver.instance.saveAs(
         name: "$title.$ext",
         bytes: Uint8List.fromList(bytes),
-        ext: ext,
+        fileExtension: ext,
         mimeType: MimeType.csv,
       );
     } else {
       fileSaveTask = FileSaver.instance.saveFile(
         name: title,
         bytes: Uint8List.fromList(bytes),
-        ext: ext,
+        fileExtension: ext,
         mimeType: MimeType.csv,
       );
     }
@@ -204,14 +224,13 @@ class PlexPrinter {
     final result = await fileSaveTask;
 
     if (kDebugMode) {
-      print(result ?? "Unable to save file");
+      debugPrint(result ?? "Unable to save file");
     }
 
     if (result == null) {
       return null;
     }
-    var filePath = File(result).absolute.path;
-    return filePath;
+    return plexAbsolutePath(result);
   }
 
   static String _csvField(dynamic value) {
@@ -300,8 +319,9 @@ class _PlexTablePdf {
   ) {
     content.writeln('BT');
     content.writeln('/F1 ${size.toStringAsFixed(1)} Tf');
-    content
-        .writeln('1 0 0 1 ${x.toStringAsFixed(2)} ${y.toStringAsFixed(2)} Tm');
+    content.writeln(
+      '1 0 0 1 ${x.toStringAsFixed(2)} ${y.toStringAsFixed(2)} Tm',
+    );
     content.writeln('(${_pdfEscape(text)}) Tj');
     content.writeln('ET');
   }
@@ -353,13 +373,17 @@ class _PlexTablePdf {
       final int pageId = pageIds[i];
       final int contentId = pageId + 1;
       final List<int> stream = pageStreams[i];
-      objects.add(utf8.encode(
-        '$pageId 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${_pageWidth.toInt()} ${_pageHeight.toInt()}] /Contents $contentId 0 R /Resources << /Font << /F1 3 0 R >> >> >>\nendobj\n',
-      ));
+      objects.add(
+        utf8.encode(
+          '$pageId 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${_pageWidth.toInt()} ${_pageHeight.toInt()}] /Contents $contentId 0 R /Resources << /Font << /F1 3 0 R >> >> >>\nendobj\n',
+        ),
+      );
       final BytesBuilder contentObj = BytesBuilder();
-      contentObj.add(utf8.encode(
-        '$contentId 0 obj\n<< /Length ${stream.length} >>\nstream\n',
-      ));
+      contentObj.add(
+        utf8.encode(
+          '$contentId 0 obj\n<< /Length ${stream.length} >>\nstream\n',
+        ),
+      );
       contentObj.add(stream);
       contentObj.add(utf8.encode('\nendstream\nendobj\n'));
       objects.add(contentObj.toBytes());
@@ -380,9 +404,11 @@ class _PlexTablePdf {
       xref.write('${offsets[i].toString().padLeft(10, '0')} 00000 n \n');
     }
     file.add(utf8.encode(xref.toString()));
-    file.add(utf8.encode(
-      'trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n$xrefAt\n%%EOF\n',
-    ));
+    file.add(
+      utf8.encode(
+        'trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n$xrefAt\n%%EOF\n',
+      ),
+    );
     return file.toBytes();
   }
 }

@@ -1,10 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Visual density for Plex Material themes. Apps opt in via [PlexBrandConfig].
-enum PlexDensity {
-  comfortable,
-  compact,
-}
+enum PlexDensity { comfortable, compact }
 
 /// Optional additive brand overrides for [PlexApp].
 ///

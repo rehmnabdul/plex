@@ -5,21 +5,20 @@ const double mediumWidthBreakpoint = 1000;
 const double largeWidthBreakpoint = 1500;
 const double transitionLength = 500;
 
+/// Material state helpers for [Color].
 extension ColorUtils on Color {
   WidgetStateProperty<Color> getMaterialState() =>
-      WidgetStateProperty.resolveWith<Color>(
-        (Set<WidgetState> states) {
-          if (states.contains(WidgetState.disabled)) {
-            return withValues(alpha: 0.5);
-          }
-          return this;
-        },
-      );
+      WidgetStateProperty.resolveWith<Color>((Set<WidgetState> states) {
+        if (states.contains(WidgetState.disabled)) {
+          return withValues(alpha: 0.5);
+        }
+        return this;
+      });
 
   MaterialColor getMaterialColor() {
-    final int red = this.red;
-    final int green = this.green;
-    final int blue = this.blue;
+    final int red = (r * 255.0).round().clamp(0, 255);
+    final int green = (g * 255.0).round().clamp(0, 255);
+    final int blue = (b * 255.0).round().clamp(0, 255);
     final Map<int, Color> shades = {
       50: Color.fromRGBO(red, green, blue, .1),
       100: Color.fromRGBO(red, green, blue, .2),
@@ -37,25 +36,24 @@ extension ColorUtils on Color {
   }
 }
 
+/// Material state helpers for numeric widget properties.
 extension DoubleUtils on double {
-  getMaterialState() => WidgetStateProperty.resolveWith<double>(
-        (Set<WidgetState> states) {
-          if (states.contains(WidgetState.disabled)) {
-            return 0;
-          }
-          return this;
-        },
-      );
+  WidgetStateProperty<double> getMaterialState() =>
+      WidgetStateProperty.resolveWith<double>((Set<WidgetState> states) {
+        if (states.contains(WidgetState.disabled)) {
+          return 0;
+        }
+        return this;
+      });
 }
 
+/// Material state helpers for [TextStyle].
 extension TextStyleUtils on TextStyle {
   WidgetStateProperty<TextStyle> getState() =>
-      WidgetStateProperty.resolveWith<TextStyle>(
-        (Set<WidgetState> states) {
-          if (states.contains(WidgetState.disabled)) {
-            return copyWith(color: Colors.grey);
-          }
-          return this;
-        },
-      );
+      WidgetStateProperty.resolveWith<TextStyle>((Set<WidgetState> states) {
+        if (states.contains(WidgetState.disabled)) {
+          return copyWith(color: Colors.grey);
+        }
+        return this;
+      });
 }

@@ -28,18 +28,18 @@ const List<_Person> _people = <_Person>[
 
 final List<PlexDataGridColumn<_Person>> _columns =
     <PlexDataGridColumn<_Person>>[
-  PlexDataGridColumn<_Person>(
-    id: 'name',
-    title: 'Name',
-    value: (_Person row) => row.name,
-  ),
-  PlexDataGridColumn<_Person>(
-    id: 'age',
-    title: 'Age',
-    numeric: true,
-    value: (_Person row) => row.age,
-  ),
-];
+      PlexDataGridColumn<_Person>(
+        id: 'name',
+        title: 'Name',
+        value: (_Person row) => row.name,
+      ),
+      PlexDataGridColumn<_Person>(
+        id: 'age',
+        title: 'Age',
+        numeric: true,
+        value: (_Person row) => row.age,
+      ),
+    ];
 
 Widget _wrap(Widget child) {
   return MaterialApp(
@@ -47,9 +47,7 @@ Widget _wrap(Widget child) {
       useMaterial3: true,
       extensions: <ThemeExtension<dynamic>>[PlexThemeData.fallback()],
     ),
-    home: Scaffold(
-      body: SizedBox(width: 900, height: 640, child: child),
-    ),
+    home: Scaffold(body: SizedBox(width: 900, height: 640, child: child)),
   );
 }
 
@@ -130,9 +128,15 @@ void main() {
 
   testWidgets('sort toggles row order and calls onSort', (tester) async {
     PlexDataGridSort? lastSort;
-    await tester.pumpWidget(_wrap(_grid(onSort: (PlexDataGridSort? sort) {
-      lastSort = sort;
-    })));
+    await tester.pumpWidget(
+      _wrap(
+        _grid(
+          onSort: (PlexDataGridSort? sort) {
+            lastSort = sort;
+          },
+        ),
+      ),
+    );
 
     expect(
       tester.getTopLeft(find.text('Bob')).dy <
@@ -164,21 +168,35 @@ void main() {
 
   testWidgets('search hides unmatched rows and calls onSearch', (tester) async {
     String? query;
-    await tester.pumpWidget(_wrap(_grid(onSearch: (String value) {
-      query = value;
-    })));
+    await tester.pumpWidget(
+      _wrap(
+        _grid(
+          onSearch: (String value) {
+            query = value;
+          },
+        ),
+      ),
+    );
 
     await tester.enterText(
-        find.byKey(const Key('plex-data-grid-search')), 'Alice');
+      find.byKey(const Key('plex-data-grid-search')),
+      'Alice',
+    );
     await tester.pump();
 
     expect(query, 'Alice');
-    expect(find.byKey(const ValueKey<Object>('plex-data-grid-row-2')),
-        findsOneWidget);
-    expect(find.byKey(const ValueKey<Object>('plex-data-grid-row-1')),
-        findsNothing);
-    expect(find.byKey(const ValueKey<Object>('plex-data-grid-row-3')),
-        findsNothing);
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-2')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-1')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-3')),
+      findsNothing,
+    );
   });
 
   testWidgets('single selection keeps only one row', (tester) async {
@@ -219,12 +237,15 @@ void main() {
     await tester.tap(find.byType(Checkbox).at(2));
     await tester.pump();
 
-    expect(
-        selected.map((_Person p) => p.name).toList(), <String>['Bob', 'Alice']);
+    expect(selected.map((_Person p) => p.name).toList(), <String>[
+      'Bob',
+      'Alice',
+    ]);
   });
 
-  testWidgets('pagination next and previous change the visible page',
-      (tester) async {
+  testWidgets('pagination next and previous change the visible page', (
+    tester,
+  ) async {
     await tester.pumpWidget(_wrap(_grid(pageSize: 1)));
 
     expect(find.text('Bob'), findsOneWidget);
@@ -327,7 +348,11 @@ void main() {
         direction: PlexDataGridSortDirection.ascending,
       ),
     );
-    expect(sorted.map((_Person p) => p.name), <String>['Alice', 'Bob', 'Carol']);
+    expect(sorted.map((_Person p) => p.name), <String>[
+      'Alice',
+      'Bob',
+      'Carol',
+    ]);
 
     final List<PlexDataGridGroup<_Person>> groups = PlexDataGridEngine.group(
       _people,
@@ -341,17 +366,16 @@ void main() {
 
     final List<PlexDataGridLine<_Person>> collapsed =
         PlexDataGridEngine.flatten(
-      groups,
-      caption: (PlexDataGridGroup<_Person> g) =>
-          PlexDataGridEngine.defaultGroupCaption(g.key, g.rows.length),
-      isExpanded: (String key) => false,
-    );
+          groups,
+          caption: (PlexDataGridGroup<_Person> g) =>
+              PlexDataGridEngine.defaultGroupCaption(g.key, g.rows.length),
+          isExpanded: (String key) => false,
+        );
     expect(collapsed, hasLength(2));
     expect(collapsed.every((PlexDataGridLine<_Person> l) => l.isGroup), isTrue);
     expect(collapsed.first.groupCaption, 'Eng (2)');
 
-    final List<PlexDataGridLine<_Person>> expanded =
-        PlexDataGridEngine.flatten(
+    final List<PlexDataGridLine<_Person>> expanded = PlexDataGridEngine.flatten(
       groups,
       caption: (PlexDataGridGroup<_Person> g) =>
           PlexDataGridEngine.defaultGroupCaption(g.key, g.rows.length),
@@ -406,22 +430,32 @@ void main() {
       'a',
     );
     await tester.pump();
-    expect(find.byKey(const ValueKey<Object>('plex-data-grid-row-1')),
-        findsNothing);
-    expect(find.byKey(const ValueKey<Object>('plex-data-grid-row-2')),
-        findsOneWidget);
-    expect(find.byKey(const ValueKey<Object>('plex-data-grid-row-3')),
-        findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-1')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-2')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-3')),
+      findsOneWidget,
+    );
 
     await tester.enterText(
       find.byKey(const Key('plex-data-grid-search')),
       'Carol',
     );
     await tester.pump();
-    expect(find.byKey(const ValueKey<Object>('plex-data-grid-row-2')),
-        findsNothing);
-    expect(find.byKey(const ValueKey<Object>('plex-data-grid-row-3')),
-        findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-2')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-3')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('grouping collapses rows under group headers', (tester) async {
@@ -470,9 +504,9 @@ void main() {
       nested,
       caption: (PlexDataGridGroup<_Person> g) =>
           PlexDataGridEngine.defaultGroupCaption(
-        (g.value ?? g.key).toString(),
-        g.rows.length,
-      ),
+            (g.value ?? g.key).toString(),
+            g.rows.length,
+          ),
       isExpanded: (String key) => true,
       showSummaries: true,
     );
@@ -531,8 +565,10 @@ void main() {
     expect(find.text('HR (1)'), findsOneWidget);
     expect(find.text('Staff (1)'), findsOneWidget);
     expect(find.text('Bob'), findsOneWidget);
-    expect(find.byKey(const Key('plex-data-grid-group-Eng/role:Dev')),
-        findsOneWidget);
+    expect(
+      find.byKey(const Key('plex-data-grid-group-Eng/role:Dev')),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(const Key('plex-data-grid-group-Eng')));
     await tester.pump();
@@ -541,36 +577,41 @@ void main() {
     expect(find.text('Carol'), findsOneWidget);
   });
 
-  testWidgets('group summaries are visible by default and hide from the toolbar',
-      (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        _grid(
-          columns: _deptColumns,
-          enableGrouping: true,
-          groupByColumnId: 'dept',
+  testWidgets(
+    'group summaries are visible by default and hide from the toolbar',
+    (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          _grid(
+            columns: _deptColumns,
+            enableGrouping: true,
+            groupByColumnId: 'dept',
+          ),
         ),
-      ),
-    );
-    await tester.pump();
+      );
+      await tester.pump();
 
-    expect(find.text('2 items'), findsOneWidget);
-    expect(find.text('Sum 50'), findsOneWidget);
-    expect(find.text('1 items'), findsOneWidget);
-    expect(find.text('Sum 25'), findsOneWidget);
-    expect(find.text('Bob'), findsOneWidget);
+      expect(find.text('2 items'), findsOneWidget);
+      expect(find.text('Sum 50'), findsOneWidget);
+      expect(find.text('1 items'), findsOneWidget);
+      expect(find.text('Sum 25'), findsOneWidget);
+      expect(find.text('Bob'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('plex-data-grid-summaries-toggle')));
-    await tester.pump();
+      await tester.tap(
+        find.byKey(const Key('plex-data-grid-summaries-toggle')),
+      );
+      await tester.pump();
 
-    expect(find.text('2 items'), findsNothing);
-    expect(find.text('Sum 50'), findsNothing);
-    expect(find.text('Bob'), findsOneWidget);
-    expect(find.text('Eng (2)'), findsOneWidget);
-  });
+      expect(find.text('2 items'), findsNothing);
+      expect(find.text('Sum 50'), findsNothing);
+      expect(find.text('Bob'), findsOneWidget);
+      expect(find.text('Eng (2)'), findsOneWidget);
+    },
+  );
 
-  testWidgets('custom groupSummary receives leaf rows and replaces default',
-      (tester) async {
+  testWidgets('custom groupSummary receives leaf rows and replaces default', (
+    tester,
+  ) async {
     final List<PlexDataGridGroup<_Person>> captured =
         <PlexDataGridGroup<_Person>>[];
     await tester.pumpWidget(
@@ -597,10 +638,10 @@ void main() {
     expect(find.text('custom-1'), findsOneWidget);
     expect(find.text('2 items'), findsNothing);
     expect(captured, isNotEmpty);
-    expect(
-      captured.first.rows.map((_Person p) => p.name).toList(),
-      <String>['Bob', 'Alice'],
-    );
+    expect(captured.first.rows.map((_Person p) => p.name).toList(), <String>[
+      'Bob',
+      'Alice',
+    ]);
   });
 
   testWidgets('export and grouping toolbars are on by default', (tester) async {
@@ -638,27 +679,29 @@ void main() {
     int taps = 0;
     final List<PlexDataGridColumn<_Person>> columns =
         <PlexDataGridColumn<_Person>>[
-      ..._columns,
-      PlexDataGridColumn<_Person>(
-        id: 'action',
-        title: 'Action',
-        value: (_Person row) => row.id,
-        cell: (BuildContext context, _Person row) {
-          return TextButton(
-            onPressed: () => taps++,
-            child: Text('Edit ${row.name}'),
-          );
-        },
-      ),
-    ];
+          ..._columns,
+          PlexDataGridColumn<_Person>(
+            id: 'action',
+            title: 'Action',
+            value: (_Person row) => row.id,
+            cell: (BuildContext context, _Person row) {
+              return TextButton(
+                onPressed: () => taps++,
+                child: Text('Edit ${row.name}'),
+              );
+            },
+          ),
+        ];
 
     await tester.pumpWidget(_wrap(_grid(columns: columns)));
     await tester.tap(find.text('Edit Bob'));
     await tester.pump();
     expect(taps, 1);
 
-    final List<List<dynamic>> matrix =
-        PlexDataGridEngine.exportMatrix(columns, _people);
+    final List<List<dynamic>> matrix = PlexDataGridEngine.exportMatrix(
+      columns,
+      _people,
+    );
     expect(matrix.first, <dynamic>['Bob', 30, 1]);
     expect(matrix.first.every((dynamic cell) => cell is! Widget), isTrue);
 
@@ -679,8 +722,14 @@ void main() {
     );
 
     expect(tester.widget<Text>(find.text('Bob')).style?.color, Colors.red);
-    expect(tester.widget<Text>(find.text('Alice')).style?.color, isNot(Colors.red));
-    expect(tester.widget<Text>(find.text('Carol')).style?.color, isNot(Colors.red));
+    expect(
+      tester.widget<Text>(find.text('Alice')).style?.color,
+      isNot(Colors.red),
+    );
+    expect(
+      tester.widget<Text>(find.text('Carol')).style?.color,
+      isNot(Colors.red),
+    );
   });
 
   testWidgets('cellStyle overrides rowStyle for that column', (tester) async {
@@ -735,10 +784,7 @@ void main() {
               numeric: true,
               value: (_Person row) => row.age,
               cellStyle: (_Person row) => row.age < 0
-                  ? const PlexDataGridCellStyle(
-                      color: Colors.red,
-                      fontSize: 18,
-                    )
+                  ? const PlexDataGridCellStyle(color: Colors.red, fontSize: 18)
                   : null,
             ),
           ],
@@ -816,8 +862,9 @@ void main() {
     expect(find.text('Bob'), findsWidgets);
   });
 
-  testWidgets('applyCellEdit mutates rows and fires onRowsChanged',
-      (tester) async {
+  testWidgets('applyCellEdit mutates rows and fires onRowsChanged', (
+    tester,
+  ) async {
     final List<_MutablePerson> rows = <_MutablePerson>[
       _MutablePerson(id: 1, name: 'Bob', age: 30),
       _MutablePerson(id: 2, name: 'Alice', age: 20),
@@ -854,14 +901,12 @@ void main() {
     await tester.pump();
 
     expect(changed, isNotNull);
-    expect(
-      changed!.firstWhere((_MutablePerson p) => p.id == 1).name,
-      'Robert',
-    );
+    expect(changed!.firstWhere((_MutablePerson p) => p.id == 1).name, 'Robert');
   });
 
-  testWidgets('default constructors unchanged keep 160 column width',
-      (tester) async {
+  testWidgets('default constructors unchanged keep 160 column width', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrap(
         _grid(
@@ -908,10 +953,7 @@ void main() {
       _enclosingSizedBox(tester, find.text('FIXED80')).width,
       closeTo(80, 1),
     );
-    expect(
-      _enclosingSizedBox(tester, find.text('Bob')).width,
-      closeTo(80, 1),
-    );
+    expect(_enclosingSizedBox(tester, find.text('Bob')).width, closeTo(80, 1));
   });
 
   testWidgets('auto width from long cell is wider than fixed', (tester) async {
@@ -940,15 +982,20 @@ void main() {
       ),
     );
 
-    final double autoWidth =
-        _enclosingSizedBox(tester, find.text(longCell)).width;
-    final double fixedWidth =
-        _enclosingSizedBox(tester, find.text('FIXED80')).width;
+    final double autoWidth = _enclosingSizedBox(
+      tester,
+      find.text(longCell),
+    ).width;
+    final double fixedWidth = _enclosingSizedBox(
+      tester,
+      find.text('FIXED80'),
+    ).width;
     expect(autoWidth, greaterThan(fixedWidth));
   });
 
-  testWidgets('wrap height with fixed width exceeds density 44',
-      (tester) async {
+  testWidgets('wrap height with fixed width exceeds density 44', (
+    tester,
+  ) async {
     const String wrapCell =
         'alpha bravo charlie delta echo foxtrot golf hotel india';
     const List<_Person> rows = <_Person>[
@@ -1012,10 +1059,8 @@ void main() {
       ),
     );
 
-    final double flex1 =
-        _enclosingSizedBox(tester, find.text('FILLONE')).width;
-    final double flex2 =
-        _enclosingSizedBox(tester, find.text('FILLTWO')).width;
+    final double flex1 = _enclosingSizedBox(tester, find.text('FILLONE')).width;
+    final double flex2 = _enclosingSizedBox(tester, find.text('FILLTWO')).width;
     expect(flex1, greaterThan(160));
     expect(flex2, greaterThan(160));
     expect(flex2, greaterThan(flex1));
@@ -1054,18 +1099,16 @@ void main() {
       tester,
       find.text(frozenLong).first,
     ).width;
-    final double fixedWidth =
-        _enclosingSizedBox(tester, find.text('SHORT80').first).width;
+    final double fixedWidth = _enclosingSizedBox(
+      tester,
+      find.text('SHORT80').first,
+    ).width;
     expect(autoWidth, greaterThan(fixedWidth));
   });
 }
 
 class _MutablePerson {
-  _MutablePerson({
-    required this.id,
-    required this.name,
-    required this.age,
-  });
+  _MutablePerson({required this.id, required this.name, required this.age});
 
   final int id;
   String name;
@@ -1074,21 +1117,20 @@ class _MutablePerson {
 
 final List<PlexDataGridColumn<_Person>> _deptColumns =
     <PlexDataGridColumn<_Person>>[
-  ..._columns,
-  PlexDataGridColumn<_Person>(
-    id: 'dept',
-    title: 'Dept',
-    value: (_Person row) => row.dept,
-  ),
-];
+      ..._columns,
+      PlexDataGridColumn<_Person>(
+        id: 'dept',
+        title: 'Dept',
+        value: (_Person row) => row.dept,
+      ),
+    ];
 
 final List<PlexDataGridColumn<_Person>> _nestedColumns =
     <PlexDataGridColumn<_Person>>[
-  ..._deptColumns,
-  PlexDataGridColumn<_Person>(
-    id: 'role',
-    title: 'Role',
-    value: (_Person row) => row.role,
-  ),
-];
-
+      ..._deptColumns,
+      PlexDataGridColumn<_Person>(
+        id: 'role',
+        title: 'Role',
+        value: (_Person row) => row.role,
+      ),
+    ];

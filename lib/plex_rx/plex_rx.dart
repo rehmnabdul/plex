@@ -2,8 +2,10 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widgets.dart';
 
+/// Callback invoked when a [PlexRx] value changes.
 typedef PlexRxListener = void Function();
 
+/// Observable value that notifies [PlexRxListener] callbacks.
 class PlexRx {
   String id = UniqueKey().toString();
   Object _value;
@@ -15,7 +17,6 @@ class PlexRx {
 
   set value(Object value) {
     _value = value;
-    print("Rx $id-${value.toString()}");
     for (var element in _listeners) {
       element.call();
     }
@@ -24,10 +25,12 @@ class PlexRx {
   PlexRx(this._value);
 }
 
+/// Wraps any object in a [PlexRx] observable.
 extension PlexRxExt on Object {
   PlexRx get plexObs => PlexRx(this);
 }
 
+/// Widget that rebuilds when a [PlexRx] value changes.
 class PlexRxWidget extends StatefulWidget {
   final Widget _widget;
   final PlexRx _rx;
@@ -39,16 +42,12 @@ class PlexRxWidget extends StatefulWidget {
 }
 
 class _PlexRxWidgetState extends State<PlexRxWidget> {
-
-  int _counter = 0;
   late PlexRxListener _listener;
 
   @override
   void initState() {
     super.initState();
-    _listener = () => setState(() {
-      _counter++;
-    });
+    _listener = () => setState(() {});
     widget._rx._listeners.add(_listener);
   }
 
@@ -60,8 +59,6 @@ class _PlexRxWidgetState extends State<PlexRxWidget> {
 
   @override
   Widget build(BuildContext context) {
-    print("From Widget ${widget._rx.id}-${widget._rx.value.toString()}");
-    _counter++;
     return widget._widget;
   }
 }

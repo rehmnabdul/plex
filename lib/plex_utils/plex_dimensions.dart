@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
+/// Shared spacing constants used across Plex widgets.
 class PlexDim {
   PlexDim._();
   static const _adjustment = 0;
@@ -23,6 +24,7 @@ class PlexDim {
   static const extraHuge = 96.0 + _adjustment;
 }
 
+/// Shared font-size constants used across Plex widgets.
 class PlexFontSize {
   PlexFontSize._();
   static const _adjustment = 0;
@@ -63,6 +65,8 @@ Widget spaceMini() => const SizedBox(width: PlexDim.mini, height: PlexDim.mini);
 Widget spaceSmallest() =>
     const SizedBox(width: PlexDim.smallest, height: PlexDim.smallest);
 
-Widget spaceSmall() => const SizedBox(width: PlexDim.small, height: PlexDim.small);
+Widget spaceSmall() =>
+    const SizedBox(width: PlexDim.small, height: PlexDim.small);
 
-Widget spaceMedium() => const SizedBox(width: PlexDim.medium, height: PlexDim.medium);
+Widget spaceMedium() =>
+    const SizedBox(width: PlexDim.medium, height: PlexDim.medium);

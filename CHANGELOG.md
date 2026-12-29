@@ -1,3 +1,18 @@
+## 1.0.8
+
+### Updates
+- Raise the pub.dev score by clearing static analysis and formatter issues, documenting public APIs, and adding `repository`, `issue_tracker`, and `topics` to `pubspec.yaml`
+- Upgrade direct dependencies: `cached_network_image` 4.1.2, `connectivity_plus` 7.3.2, `file_saver` 0.9.1, `mobile_scanner` 7.5.1, `toastification` 3.2.2, and Syncfusion packages 36.1.30
+- Make the web import graph WASM-safe with conditional IO/web implementations for filesystem helpers, Sembast, network images, and SignalR
+- Align the README license statement with the existing GPL-3.0 `LICENSE`
+- Fix the example package path so it resolves from this repository
+
+### Notes
+- `PlexNetworkImage` caches images on IO platforms and uses `Image.network` on web
+- Native SignalR still uses `signalr_netcore`. Web and WASM use a JSON WebSocket client
+- `file_saver` 0.9 uses `fileExtension` instead of `ext`
+- Public constructors for existing tables and screens are unchanged
+
 ## 1.0.7
 
 ### New

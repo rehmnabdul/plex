@@ -8,7 +8,8 @@ class PlexScannerDemoScreen extends PlexScreen {
   const PlexScannerDemoScreen({super.key});
 
   @override
-  PlexState<PlexScannerDemoScreen> createState() => _PlexScannerDemoScreenState();
+  PlexState<PlexScannerDemoScreen> createState() =>
+      _PlexScannerDemoScreenState();
 }
 
 class _PlexScannerDemoScreenState extends PlexState<PlexScannerDemoScreen> {
@@ -25,9 +26,7 @@ class _PlexScannerDemoScreenState extends PlexState<PlexScannerDemoScreen> {
 
   @override
   AppBar? buildAppBar() {
-    return AppBar(
-      title: const Text('Mobile Scanner Demo'),
-    );
+    return AppBar(title: const Text('Mobile Scanner Demo'));
   }
 
   @override
@@ -65,7 +64,9 @@ class _PlexScannerDemoScreenState extends PlexState<PlexScannerDemoScreen> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 16,
-                      color: _scannedCode != null ? Colors.black87 : Colors.grey,
+                      color: _scannedCode != null
+                          ? Colors.black87
+                          : Colors.grey,
                     ),
                   ),
                 ),

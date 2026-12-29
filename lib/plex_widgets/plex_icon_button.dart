@@ -4,11 +4,7 @@ import 'package:plex/plex_utils/plex_dimensions.dart';
 import 'package:plex/plex_widgets/plex_form_field_widgets.dart';
 
 /// Visual style for [PlexIconButton].
-enum PlexIconButtonVariant {
-  ghost,
-  solid,
-  outline,
-}
+enum PlexIconButtonVariant { ghost, solid, outline }
 
 /// Square icon-only button for toolbars, table rows, and top-bar controls.
 class PlexIconButton extends StatelessWidget {

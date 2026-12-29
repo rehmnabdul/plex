@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:plex/plex_theme.dart';
 
-enum PlexBackgroundType {
-  neoGlass,
-}
+/// Background treatment applied by [PlexBackground].
+enum PlexBackgroundType { neoGlass }
 
+/// Decorative background wrapper for login and dashboard screens.
 class PlexBackground extends StatelessWidget {
-
   final PlexBackgroundType type;
   final Widget child;
 
@@ -20,7 +19,7 @@ class PlexBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        if(type == PlexBackgroundType.neoGlass) ...{
+        if (type == PlexBackgroundType.neoGlass) ...{
           _buildNeoGlassBackground(context),
         },
         child,
@@ -31,8 +30,16 @@ class PlexBackground extends StatelessWidget {
   Widget _buildNeoGlassBackground(BuildContext context) {
     final theme = PlexTheme.getActiveTheme(context);
     final cs = theme.colorScheme;
-    final bgStart = Color.lerp(cs.surface, cs.primary.withValues(alpha: 0.10), 0.05)!;
-    final bgEnd = Color.lerp(cs.surface, cs.secondary.withValues(alpha: 0.10), 0.05)!;
+    final bgStart = Color.lerp(
+      cs.surface,
+      cs.primary.withValues(alpha: 0.10),
+      0.05,
+    )!;
+    final bgEnd = Color.lerp(
+      cs.surface,
+      cs.secondary.withValues(alpha: 0.10),
+      0.05,
+    )!;
 
     return Container(
       width: double.infinity,

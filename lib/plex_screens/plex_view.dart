@@ -4,15 +4,14 @@ import 'package:plex/plex_widgets/loading/plex_loader_v1.dart';
 import 'package:plex/plex_widgets/loading/plex_loader_v2.dart';
 import 'package:plex/plex_widgets/loading/plex_loading_enum.dart';
 
+/// Lightweight view widget used with [PlexViewViewModel].
 abstract class PlexView extends StatefulWidget {
-  const PlexView({
-    super.key,
-    this.loadingBackground = const Color(0x80000000),
-  });
+  const PlexView({super.key, this.loadingBackground = const Color(0x80000000)});
 
   final Color loadingBackground;
 }
 
+/// State for [PlexView] with loading helpers.
 abstract class PlexViewState<T extends PlexView> extends State<T> {
   final _loadingController = PlexWidgetController();
 
@@ -30,13 +29,15 @@ abstract class PlexViewState<T extends PlexView> extends State<T> {
               return Container(
                 color: widget.loadingBackground,
                 child: Center(
-                  child: loadingType() == PlexLoadingEnum.version1 ? const PlexLoaderV1() : const PlexLoaderV2(),
+                  child: loadingType() == PlexLoadingEnum.version1
+                      ? const PlexLoaderV1()
+                      : const PlexLoaderV2(),
                 ),
               );
             }
             return Container();
           },
-        )
+        ),
       ],
     );
   }
@@ -47,13 +48,13 @@ abstract class PlexViewState<T extends PlexView> extends State<T> {
 
   bool isLoading() => _loadingCount > 0;
 
-  showLoading() {
+  void showLoading() {
     _loadingCount++;
     if (!mounted) return;
     _loadingController.setValue(_loadingCount > 0);
   }
 
-  hideLoading({bool force = false}) {
+  void hideLoading({bool force = false}) {
     if (force) _loadingCount = 0;
     if (_loadingCount > 0) _loadingCount--;
     if (!mounted) return;

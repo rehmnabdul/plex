@@ -35,13 +35,13 @@ class PlexSp {
     return _prefs?.getInt(key);
   }
 
-  ///Get the List<String> value against a key
+  ///Get the `List<String>` value against a key
   List<String>? getList(String key) {
     return _prefs?.getStringList(key);
   }
 
   ///Set the string value against a key
-  setString(String key, String? value) {
+  Future<bool> setString(String key, String? value) {
     if (value == null) {
       return _prefs!.remove(key);
     }
@@ -49,7 +49,7 @@ class PlexSp {
   }
 
   ///Set the boolean value against a key
-  setBool(String key, bool? value) {
+  Future<bool> setBool(String key, bool? value) {
     if (value == null) {
       return _prefs!.remove(key);
     }
@@ -57,15 +57,15 @@ class PlexSp {
   }
 
   ///Set the int value against a key
-  setInt(String key, int? value) {
+  Future<bool> setInt(String key, int? value) {
     if (value == null) {
       return _prefs!.remove(key);
     }
     return _prefs!.setInt(key, value);
   }
 
-  ///Set the List<String> value against a key
-  setList(String key, List<String>? value) {
+  ///Set the `List<String>` value against a key
+  Future<bool> setList(String key, List<String>? value) {
     if (value == null) {
       return _prefs!.remove(key);
     }

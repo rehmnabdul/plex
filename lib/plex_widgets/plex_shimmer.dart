@@ -18,7 +18,7 @@ enum PlexShimmerDirection {
 
   /// Direction [PlexShimmerDirection.bottomToTop], which starts the shimmer
   /// effect animation from bottom to top side of the child Widget.
-  bottomToTop
+  bottomToTop,
 }
 
 class PlexShimmer extends StatefulWidget {
@@ -76,6 +76,7 @@ class PlexShimmer extends StatefulWidget {
   PlexShimmerState createState() => PlexShimmerState();
 }
 
+/// State for [PlexShimmer].
 class PlexShimmerState extends State<PlexShimmer>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
@@ -114,34 +115,29 @@ class PlexShimmerState extends State<PlexShimmer>
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _controller,
-        child: widget.child,
-        builder: (BuildContext context, Widget? child) => _PlexShimmer(
-          direction: widget.direction,
-          gradient: widget.showGradient
-              ? widget.gradient
-              : LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.centerRight,
-                  colors: <Color>[
-                      widget.mainColor,
-                      widget.mainColor,
-                      widget.secondaryColor,
-                      widget.mainColor,
-                      widget.mainColor
-                    ],
-                  stops: const <double>[
-                      0,
-                      0.3,
-                      0.5,
-                      0.7,
-                      1
-                    ]),
-          controllerValue: _controller.value,
-          showShimmerEffect: widget.showShimmerEffect,
-          child: child,
-        ),
-      );
+    animation: _controller,
+    child: widget.child,
+    builder: (BuildContext context, Widget? child) => _PlexShimmer(
+      direction: widget.direction,
+      gradient: widget.showGradient
+          ? widget.gradient
+          : LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.centerRight,
+              colors: <Color>[
+                widget.mainColor,
+                widget.mainColor,
+                widget.secondaryColor,
+                widget.mainColor,
+                widget.mainColor,
+              ],
+              stops: const <double>[0, 0.3, 0.5, 0.7, 1],
+            ),
+      controllerValue: _controller.value,
+      showShimmerEffect: widget.showShimmerEffect,
+      child: child,
+    ),
+  );
 
   @override
   void dispose() {
@@ -176,10 +172,11 @@ class _PlexShimmer extends SingleChildRenderObjectWidget {
   @override
   PlexShimmerFilter createRenderObject(BuildContext context) =>
       PlexShimmerFilter(
-          value: controllerValue,
-          direction: direction,
-          gradient: gradient,
-          showShimmerEffect: showShimmerEffect);
+        value: controllerValue,
+        direction: direction,
+        gradient: gradient,
+        showShimmerEffect: showShimmerEffect,
+      );
 
   @override
   void updateRenderObject(BuildContext context, PlexShimmerFilter shimmer) {
@@ -188,10 +185,14 @@ class _PlexShimmer extends SingleChildRenderObjectWidget {
   }
 }
 
+/// Render object that paints the shimmer gradient over its child.
 class PlexShimmerFilter extends RenderProxyBox {
-  PlexShimmerFilter(
-      {this.value, this.direction, this.gradient, this.showShimmerEffect})
-      : gradientPaint = Paint()..blendMode = BlendMode.srcIn;
+  PlexShimmerFilter({
+    this.value,
+    this.direction,
+    this.gradient,
+    this.showShimmerEffect,
+  }) : gradientPaint = Paint()..blendMode = BlendMode.srcIn;
 
   /// Constructs an empty [Paint] object with all fields initialized to their defaults.
   final Paint initialPaint = Paint();

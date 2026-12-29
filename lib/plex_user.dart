@@ -4,7 +4,6 @@ import 'package:plex/plex_sp.dart';
 
 ///This [PlexUser] will be use hold login user data all over the application
 abstract mixin class PlexUser {
-
   String? getInitialPath() => null;
 
   String? getPictureUrl() => null;
@@ -30,11 +29,12 @@ abstract mixin class PlexUser {
 
   Map<String, dynamic> toJson();
 
-  save() {
-    PlexSp.instance.setString(PlexSp.loggedInUser, jsonEncode(toJson()));
+  Future<bool> save() {
+    return PlexSp.instance.setString(PlexSp.loggedInUser, jsonEncode(toJson()));
   }
 }
 
+/// Sample [PlexUser] used by the example app and demos.
 class PlexDemoUser extends PlexUser {
   @override
   String getLoggedInEmail() {

@@ -1,15 +1,17 @@
-import 'package:path_provider/path_provider.dart';
 import 'package:plex/plex_database/plex_collection.dart';
+import 'package:plex/plex_database/plex_database_open.dart';
 import 'package:plex/plex_database/plex_entity.dart';
 import 'package:plex/plex_database/plex_entity_collection.dart';
-import 'package:sembast/sembast_io.dart';
+import 'package:sembast/sembast.dart';
 
+/// Configuration used to open a [PlexDb] instance.
 class PlexDbConfig {
   String dbName;
 
   PlexDbConfig(this.dbName);
 }
 
+/// Local Sembast database. Uses a file on IO platforms and IndexedDB on web.
 class PlexDb {
   bool get initialized => _initialized;
 
@@ -26,9 +28,7 @@ class PlexDb {
   }
 
   Future _openDatabase() async {
-    final appDocumentDir = await getApplicationCacheDirectory();
-    final dbPath = "${appDocumentDir.path}/${_dbConfig.dbName}";
-    _database = await databaseFactoryIo.openDatabase(dbPath);
+    _database = await openPlexDatabase(_dbConfig.dbName);
     _initialized = true;
   }
 

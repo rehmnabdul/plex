@@ -2,12 +2,15 @@
 
 library;
 
+export 'package:plex/plex_screens/plex_profile_settings_screen.dart';
+
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:plex/plex_route.dart';
 import 'package:plex/plex_screens/plex_login_screen.dart';
+import 'package:plex/plex_screens/plex_profile_settings_screen.dart';
 import 'package:plex/plex_screens/plex_screen.dart';
 import 'package:plex/plex_scrollview.dart';
 import 'package:plex/plex_sp.dart';
@@ -22,7 +25,6 @@ import 'package:plex/plex_widget.dart';
 import 'package:plex/plex_widgets/plex_app_bar.dart';
 import 'package:plex/plex_widgets/plex_card.dart';
 import 'package:plex/plex_widgets/plex_card_glass.dart';
-import 'package:plex/plex_widgets/plex_network_image.dart';
 import 'package:plex/plex_widgets/plex_navigation_rail.dart';
 import 'package:toastification/toastification.dart';
 
@@ -91,6 +93,7 @@ class PlexRoutesPaths {
 
   static const loginPath = "/Login";
   static const homePath = "/Home";
+  static const profilePath = "/Profile";
 }
 
 ///PlexApp is the main app widget that will hold all your app
@@ -229,6 +232,7 @@ class PlexApp extends StatefulWidget {
 
   ///Check the user is logged into the app or not
   PlexUser? getUser() {
+    if (loginConfig == null) return null;
     if (!PlexSp.instance.hasKey(PlexSp.loggedInUser)) return null;
     try {
       return loginConfig!.userFromJson(
@@ -438,6 +442,11 @@ class _PlexAppState extends State<PlexApp> {
             PlexRoutesPaths.homePath: (_) => PlexDashboardScreen(
               handleBrightnessChange,
               handleThemeChanged: handleThemeChanged,
+              useScaffold: true,
+              useBackground: widget.dashboardConfig!.useBackground,
+              backgroundType: widget.dashboardConfig!.backgroundType,
+            ),
+            PlexRoutesPaths.profilePath: (_) => PlexProfileSettingsScreen(
               useScaffold: true,
               useBackground: widget.dashboardConfig!.useBackground,
               backgroundType: widget.dashboardConfig!.backgroundType,

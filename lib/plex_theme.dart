@@ -160,6 +160,18 @@ class PlexTheme {
     if (notify) _notifyThemeChanged();
   }
 
+  /// Clear persisted preset, seed, density, and brightness.
+  static Future<void> resetAppearance({bool notify = true}) async {
+    await PlexSp.instance.setString(themePresetKey, null);
+    await PlexSp.instance.setInt(themeSeedKey, null);
+    await PlexSp.instance.setInt(densityKey, null);
+    setBrightnessMode(ThemeMode.system);
+    if (notify) {
+      _brightnessDelegate?.call(ThemeMode.system);
+      _notifyThemeChanged();
+    }
+  }
+
   /// Merge app brand, active preset, seed, and density into one config.
   static PlexBrandConfig resolveBrandConfig() {
     final PlexThemePreset? preset = getActivePreset();

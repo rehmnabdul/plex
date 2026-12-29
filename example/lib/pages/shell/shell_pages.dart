@@ -14,7 +14,7 @@ class DashboardChromePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return GalleryPage(
       title: 'Dashboard chrome',
-      description: 'The gallery itself is the dashboard demo: rail, drawer, bottom nav, theme menu, and loading overlay.',
+      description: 'The gallery itself is the dashboard demo: rail, drawer, bottom nav, profile capsule, and loading overlay.',
       group: 'Shell',
       children: <Widget>[
         DemoSection(
@@ -23,7 +23,7 @@ class DashboardChromePage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               const Text(
-                'Use the app bar overflow menu to switch theme, density, and brightness. On compact screens the first four destinations appear in the bottom bar.',
+                'Open the app bar profile capsule to change theme, density, brightness, and animations. On compact screens the first four destinations appear in the bottom bar.',
               ),
               PlexFormFieldButton(
                 properties: const PlexFormFieldGeneric(

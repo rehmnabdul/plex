@@ -675,7 +675,7 @@ class GalleryRoutes {
       'Dashboard chrome',
       'Shell',
       'shell',
-      'Rail, theme menu, loading',
+      'Rail, profile capsule, loading',
       Icons.space_dashboard_outlined,
       (_) => const DashboardChromePage(),
     ),

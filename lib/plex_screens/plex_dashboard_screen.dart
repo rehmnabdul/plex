@@ -38,7 +38,7 @@ class PlexDashboardConfig {
     return _dashboardAlertUiController;
   }
 
-  ///Hide and Show Theme Options from the Actions List
+  ///Hide and Show appearance options on the profile and settings page
   final bool showAnimationSwitch;
   final bool showThemeSwitch;
   final bool showBrightnessSwitch;
@@ -474,113 +474,11 @@ class _PlexDashboardScreenState extends PlexState<PlexDashboardScreen> {
                     )
                   : null,
               actions: [
-                if (PlexApp.app.useAuthorization) ...[
-                  if (largeScreen || extLargeScreen) ...{
-                    Center(
-                      child: Text(
-                        PlexApp.app
-                                .getUser()
-                                ?.getLoggedInFullName()
-                                .toUpperCase() ??
-                            "N/A",
-                        style: TextStyle(fontSize: PlexFontSize.normal),
-                      ),
-                    ),
-                    spaceSmall(),
-                  },
-                  Center(
-                    child: SizedBox(
-                      width: 40,
-                      height: 40,
-                      child: Tooltip(
-                        message:
-                            PlexApp.app
-                                .getUser()
-                                ?.getLoggedInFullName()
-                                .toString() ??
-                            "N/A",
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: PlexTheme.getActiveTheme(context)
-                                .colorScheme
-                                .secondary,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          clipBehavior: Clip.hardEdge,
-                          child: PlexApp.app.getUser()?.getPictureUrl() != null
-                              ? PlexNetworkImage(
-                                  imageUrl: PlexApp.app
-                                      .getUser()!
-                                      .getPictureUrl()!,
-                                  progressIndicatorBuilder:
-                                      (context, url, downloadProgress) {
-                                        return Stack(
-                                          children: [
-                                            Center(
-                                              child: Text(
-                                                PlexApp.app
-                                                        .getUser()
-                                                        ?.getInitials()
-                                                        .toString() ??
-                                                    "N/A",
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: PlexFontSize.normal,
-                                                ),
-                                              ),
-                                            ),
-                                            Center(
-                                              child: CircularProgressIndicator(
-                                                color: Colors.yellowAccent,
-                                                value:
-                                                    downloadProgress
-                                                            .totalSize ==
-                                                        null
-                                                    ? null
-                                                    : downloadProgress
-                                                              .downloaded /
-                                                          downloadProgress
-                                                              .totalSize!,
-                                              ),
-                                            ),
-                                          ],
-                                        );
-                                      },
-                                  errorWidget: (context, url, error) => Center(
-                                    child: Text(
-                                      PlexApp.app
-                                              .getUser()
-                                              ?.getInitials()
-                                              .toString() ??
-                                          "N/A",
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: PlexFontSize.normal,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              : Center(
-                                  child: Text(
-                                    PlexApp.app
-                                            .getUser()
-                                            ?.getInitials()
-                                            .toString() ??
-                                        "N/A",
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: PlexFontSize.normal,
-                                    ),
-                                  ),
-                                ),
-                        ),
-                      ),
-                    ),
+                Center(
+                  child: PlexUserCapsule(
+                    compact: !(largeScreen || extLargeScreen),
                   ),
-                ],
+                ),
                 if (PlexApp.app.dashboardConfig!.enableNotifications) ...{
                   spaceSmall(),
                   PlexWidget(
@@ -633,242 +531,13 @@ class _PlexDashboardScreenState extends PlexState<PlexDashboardScreen> {
                     },
                   ),
                 },
-                MenuAnchor(
-                  menuChildren: [
-                    if (PlexApp.app.dashboardConfig!.showAnimationSwitch) ...{
-                      SubmenuButton(
-                        leadingIcon: const Icon(Icons.animation),
-                        menuChildren: [
-                          MenuItemButton(
-                            leadingIcon: const Icon(Icons.animation),
-                            onPressed: () {},
-                            trailingIcon: Switch(
-                              value: isPlexAnimationsEnable(),
-                              onChanged: (bool value) {
-                                value
-                                    ? enablePlexAnimations()
-                                    : disablePlexAnimations();
-                                setState(() {});
-                              },
-                            ),
-                            child: Text(
-                              isPlexAnimationsEnable() ? 'Disable' : 'Enable',
-                            ),
-                          ),
-                        ],
-                        child: const Text("Animations"),
-                      ),
-                    },
-                    if (PlexApp.app.dashboardConfig!.showThemeSwitch &&
-                        (PlexApp.app.dashboardConfig!.showBrightnessSwitch ||
-                            PlexApp
-                                .app
-                                .dashboardConfig!
-                                .showThemePresetSwitch ||
-                            PlexApp
-                                .app
-                                .dashboardConfig!
-                                .showDensitySwitch)) ...{
-                      SubmenuButton(
-                        menuChildren: <Widget>[
-                          if (PlexApp
-                              .app
-                              .dashboardConfig!
-                              .showThemePresetSwitch) ...{
-                            MenuItemButton(
-                              onPressed: () {
-                                showDialog(
-                                  context: context,
-                                  useSafeArea: true,
-                                  builder: (dialogContext) {
-                                    return AlertDialog(
-                                      title: const Text('Select Theme Preset'),
-                                      content: SizedBox(
-                                        width: 320,
-                                        child: ListView(
-                                          shrinkWrap: true,
-                                          children: [
-                                            for (final preset
-                                                in PlexApp.app.themePresets)
-                                              ListTile(
-                                                leading: CircleAvatar(
-                                                  backgroundColor: preset.seed,
-                                                  radius: 12,
-                                                ),
-                                                title: Text(preset.name),
-                                                trailing:
-                                                    PlexTheme.getThemePresetId() ==
-                                                        preset.id
-                                                    ? const Icon(
-                                                        Icons.check_circle,
-                                                      )
-                                                    : null,
-                                                onTap: () async {
-                                                  await PlexTheme.setThemePreset(
-                                                    preset.id,
-                                                  );
-                                                  widget.handleThemeChanged
-                                                      ?.call();
-                                                  if (dialogContext.mounted) {
-                                                    Navigator.of(dialogContext)
-                                                        .pop();
-                                                  }
-                                                },
-                                              ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                );
-                              },
-                              leadingIcon: const Icon(Icons.palette_outlined),
-                              child: const Text('Theme Preset'),
-                            ),
-                          },
-                          if (PlexApp
-                              .app
-                              .dashboardConfig!
-                              .showDensitySwitch) ...{
-                            MenuItemButton(
-                              onPressed: () {
-                                showDialog(
-                                  context: context,
-                                  useSafeArea: true,
-                                  builder: (dialogContext) {
-                                    return AlertDialog(
-                                      title: const Text('Select Density'),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () async {
-                                            await PlexTheme.setDensity(
-                                              PlexDensity.comfortable,
-                                            );
-                                            widget.handleThemeChanged?.call();
-                                            if (dialogContext.mounted) {
-                                              Navigator.of(dialogContext).pop();
-                                            }
-                                          },
-                                          child: const Text('Comfortable'),
-                                        ),
-                                        TextButton(
-                                          onPressed: () async {
-                                            await PlexTheme.setDensity(
-                                              PlexDensity.compact,
-                                            );
-                                            widget.handleThemeChanged?.call();
-                                            if (dialogContext.mounted) {
-                                              Navigator.of(dialogContext).pop();
-                                            }
-                                          },
-                                          child: const Text('Compact'),
-                                        ),
-                                      ],
-                                    );
-                                  },
-                                );
-                              },
-                              leadingIcon: const Icon(Icons.density_medium),
-                              child: const Text('Density'),
-                            ),
-                          },
-                          if (PlexApp
-                              .app
-                              .dashboardConfig!
-                              .showBrightnessSwitch) ...{
-                            MenuItemButton(
-                              onPressed: () {
-                                showDialog(
-                                  context: context,
-                                  useSafeArea: true,
-                                  builder: (context) {
-                                    return AlertDialog(
-                                      title: const Text(
-                                        "Select Brightness Mode",
-                                      ),
-                                      actions: [
-                                        TextButton.icon(
-                                          onPressed: () {
-                                            widget.handleBrightnessChange(
-                                              ThemeMode.system,
-                                            );
-                                          },
-                                          icon: const Icon(Icons.brightness_4),
-                                          label: Row(
-                                            children: [
-                                              const Text("System Specified"),
-                                              if (PlexTheme.getBrightnessMode() ==
-                                                  ThemeMode.system) ...{
-                                                Expanded(child: Container()),
-                                                const Icon(
-                                                  Icons.check_circle,
-                                                  color: Colors.green,
-                                                ),
-                                              },
-                                            ],
-                                          ),
-                                        ),
-                                        TextButton.icon(
-                                          onPressed: () {
-                                            widget.handleBrightnessChange(
-                                              ThemeMode.dark,
-                                            );
-                                          },
-                                          icon: const Icon(Icons.dark_mode),
-                                          label: Row(
-                                            children: [
-                                              const Text("Dark Mode"),
-                                              if (PlexTheme.getBrightnessMode() ==
-                                                  ThemeMode.dark) ...{
-                                                Expanded(child: Container()),
-                                                const Icon(
-                                                  Icons.check_circle,
-                                                  color: Colors.green,
-                                                ),
-                                              },
-                                            ],
-                                          ),
-                                        ),
-                                        TextButton.icon(
-                                          onPressed: () {
-                                            widget.handleBrightnessChange(
-                                              ThemeMode.light,
-                                            );
-                                          },
-                                          icon: const Icon(Icons.light_mode),
-                                          label: Row(
-                                            children: [
-                                              const Text("Light Mode"),
-                                              if (PlexTheme.getBrightnessMode() ==
-                                                  ThemeMode.light) ...{
-                                                Expanded(child: Container()),
-                                                const Icon(
-                                                  Icons.check_circle,
-                                                  color: Colors.green,
-                                                ),
-                                              },
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    );
-                                  },
-                                );
-                              },
-                              leadingIcon: const Icon(Icons.brightness_4),
-                              child: const Text("Brightness Mode"),
-                            ),
-                          },
-                        ],
-                        leadingIcon: const Icon(Icons.color_lens_outlined),
-                        child: const Text('Theme'),
-                      ),
-                    },
+                ...() {
+                  final List<Widget> overflowItems = <Widget>[
                     ...?PlexApp.app.dashboardConfig!.appbarActions?.call(
                       this,
                       context,
                     ),
-                    if (PlexApp.app.useAuthorization) ...[
+                    if (PlexApp.app.useAuthorization)
                       MenuItemButton(
                         onPressed: () {
                           PlexApp.app.logout();
@@ -876,8 +545,7 @@ class _PlexDashboardScreenState extends PlexState<PlexDashboardScreen> {
                         leadingIcon: const Icon(Icons.logout),
                         child: const Text("Logout"),
                       ),
-                    ],
-                    if (PlexApp.app.appInfo.versionName != null) ...[
+                    if (PlexApp.app.appInfo.versionName != null)
                       MenuItemButton(
                         leadingIcon: const Icon(Icons.code),
                         onPressed: () {
@@ -887,21 +555,26 @@ class _PlexDashboardScreenState extends PlexState<PlexDashboardScreen> {
                           "Version: ${PlexApp.app.appInfo.versionName}",
                         ),
                       ),
-                    ],
-                  ],
-                  builder: (context, controller, child) {
-                    return IconButton(
-                      onPressed: () {
-                        if (controller.isOpen) {
-                          controller.close();
-                        } else {
-                          controller.open();
-                        }
+                  ];
+                  if (overflowItems.isEmpty) return const <Widget>[];
+                  return <Widget>[
+                    MenuAnchor(
+                      menuChildren: overflowItems,
+                      builder: (context, controller, child) {
+                        return IconButton(
+                          onPressed: () {
+                            if (controller.isOpen) {
+                              controller.close();
+                            } else {
+                              controller.open();
+                            }
+                          },
+                          icon: const Icon(Icons.more_vert),
+                        );
                       },
-                      icon: const Icon(Icons.more_vert),
-                    );
-                  },
-                ),
+                    ),
+                  ];
+                }(),
               ],
             ),
             Expanded(

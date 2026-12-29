@@ -47,7 +47,7 @@ Widget buildGalleryApp() {
         textAlign: TextAlign.center,
       ),
       additionalWidgetsBottom: (BuildContext context) => const Text(
-        'Use the dashboard theme menu after login to switch presets.',
+        'Open the profile capsule after login to switch presets and appearance.',
         textAlign: TextAlign.center,
       ),
       onLogin: (BuildContext context, String email, String password) async {

@@ -85,7 +85,7 @@ enum PlexDataGridColumnSizeMode {
 
 /// How a [PlexDataGrid] data row gets its pixel height.
 enum PlexDataGridRowSizeMode {
-  /// Density height (34 compact / 44 comfortable). Current behavior. DEFAULT.
+  /// Density height (34 compact / 40 comfortable / 44 standard). DEFAULT.
   fixed,
 
   /// Wrap default text cells; row height = max child (at least density height).
@@ -198,11 +198,19 @@ class PlexDataGridSizer {
   final Map<Object, Size> _cache = <Object, Size>{};
 
   double densityRowHeight(PlexDensity density) {
-    return density == PlexDensity.compact ? 34 : 44;
+    return switch (density) {
+      PlexDensity.compact => 34,
+      PlexDensity.comfortable => 40,
+      PlexDensity.standard => 44,
+    };
   }
 
   double densityHeaderHeight(PlexDensity density) {
-    return density == PlexDensity.compact ? 38 : 44;
+    return switch (density) {
+      PlexDensity.compact => 38,
+      PlexDensity.comfortable => 41,
+      PlexDensity.standard => 44,
+    };
   }
 
   /// Unconstrained width of [text] with body cell styling.
@@ -1297,7 +1305,11 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
   }
 
   double _rowHeight(PlexDensity density) {
-    return density == PlexDensity.compact ? 34 : 44;
+    return switch (density) {
+      PlexDensity.compact => 34,
+      PlexDensity.comfortable => 40,
+      PlexDensity.standard => 44,
+    };
   }
 
   bool get _selectable =>
@@ -1836,7 +1848,6 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
     PlexColorTokens colors,
     PlexDensity density,
   ) {
-    final bool compact = density == PlexDensity.compact;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surfaceCard,
@@ -1971,17 +1982,21 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
               ),
             if (widget.showDensityToggle)
               PlexIconButton(
-                icon: Icon(
-                  compact ? Icons.density_small : Icons.density_medium,
-                ),
+                icon: Icon(switch (density) {
+                  PlexDensity.standard => Icons.density_medium,
+                  PlexDensity.comfortable => Icons.density_small,
+                  PlexDensity.compact => Icons.density_small,
+                }),
                 variant: PlexIconButtonVariant.outline,
                 size: PlexButtonSize.sm,
                 label: 'Toggle row density',
                 onPressed: () {
                   setState(() {
-                    _densityOverride = compact
-                        ? PlexDensity.comfortable
-                        : PlexDensity.compact;
+                    _densityOverride = switch (density) {
+                      PlexDensity.standard => PlexDensity.comfortable,
+                      PlexDensity.comfortable => PlexDensity.compact,
+                      PlexDensity.compact => PlexDensity.standard,
+                    };
                   });
                 },
               ),

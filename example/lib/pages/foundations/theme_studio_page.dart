@@ -105,16 +105,18 @@ class _ThemeStudioPageState extends State<ThemeStudioPage> {
               ),
               PlexFormFieldButton(
                 properties: PlexFormFieldGeneric(
-                  title: _theme.density == PlexDensity.compact
-                      ? 'Compact'
-                      : 'Comfortable',
+                  title: switch (_theme.density) {
+                    PlexDensity.standard => 'Standard',
+                    PlexDensity.comfortable => 'Comfortable',
+                    PlexDensity.compact => 'Compact',
+                  },
                 ),
                 buttonClick: () async {
-                  await _theme.setDensity(
-                    _theme.density == PlexDensity.compact
-                        ? PlexDensity.comfortable
-                        : PlexDensity.compact,
-                  );
+                  await _theme.setDensity(switch (_theme.density) {
+                    PlexDensity.standard => PlexDensity.comfortable,
+                    PlexDensity.comfortable => PlexDensity.compact,
+                    PlexDensity.compact => PlexDensity.standard,
+                  });
                   await _refresh();
                 },
               ),

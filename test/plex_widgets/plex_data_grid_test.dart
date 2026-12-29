@@ -116,6 +116,16 @@ Size _enclosingSizedBox(WidgetTester tester, Finder of) {
 }
 
 void main() {
+  test('density row and header heights follow the three Plex levels', () {
+    final PlexDataGridSizer sizer = PlexDataGridSizer();
+    expect(sizer.densityRowHeight(PlexDensity.standard), 44);
+    expect(sizer.densityHeaderHeight(PlexDensity.standard), 44);
+    expect(sizer.densityRowHeight(PlexDensity.comfortable), 40);
+    expect(sizer.densityHeaderHeight(PlexDensity.comfortable), 41);
+    expect(sizer.densityRowHeight(PlexDensity.compact), 34);
+    expect(sizer.densityHeaderHeight(PlexDensity.compact), 38);
+  });
+
   testWidgets('builds with rows and columns', (tester) async {
     await tester.pumpWidget(_wrap(_grid()));
     expect(find.byType(PlexDataGrid<_Person>), findsOneWidget);

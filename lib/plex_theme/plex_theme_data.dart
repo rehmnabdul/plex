@@ -10,7 +10,7 @@ class PlexThemeData extends ThemeExtension<PlexThemeData> {
   const PlexThemeData({
     required this.colors,
     this.fontFamily = 'Roboto',
-    this.density = PlexDensity.comfortable,
+    this.density = PlexDensity.standard,
   });
 
   final PlexColorTokens colors;
@@ -51,14 +51,16 @@ class PlexThemeData extends ThemeExtension<PlexThemeData> {
     return PlexThemeData(
       colors: colors,
       fontFamily: existing?.fontFamily ?? brand?.fontFamily ?? 'Roboto',
-      density: existing?.density ?? brand?.density ?? PlexDensity.comfortable,
+      density: existing?.density ?? brand?.density ?? PlexDensity.standard,
     );
   }
 
   VisualDensity get visualDensity {
-    return density == PlexDensity.compact
-        ? VisualDensity.compact
-        : VisualDensity.standard;
+    return switch (density) {
+      PlexDensity.compact => VisualDensity.compact,
+      PlexDensity.comfortable => VisualDensity.comfortable,
+      PlexDensity.standard => VisualDensity.standard,
+    };
   }
 
   @override

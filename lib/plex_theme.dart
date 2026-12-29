@@ -139,25 +139,34 @@ class PlexTheme {
         PlexSp.instance.getInt(themeSeedKey) != null;
   }
 
-  /// Active density: persisted value, then preset, then app brand, then comfortable.
+  /// Active density: persisted value, then preset, then app brand, then standard.
+  ///
+  /// Stored values: `0` [PlexDensity.standard], `1` [PlexDensity.compact],
+  /// `2` [PlexDensity.comfortable]. Legacy `0` stays the loosest layout.
   static PlexDensity getDensity() {
     final int? stored = PlexSp.instance.getInt(densityKey);
     if (stored == 1) return PlexDensity.compact;
-    if (stored == 0) return PlexDensity.comfortable;
+    if (stored == 2) return PlexDensity.comfortable;
+    if (stored == 0) return PlexDensity.standard;
     return getActivePreset()?.brand.density ??
         _appOrNull?.brandConfig?.density ??
-        PlexDensity.comfortable;
+        PlexDensity.standard;
   }
 
   static Future<void> setDensity(
     PlexDensity density, {
     bool notify = true,
   }) async {
-    await PlexSp.instance.setInt(
-      densityKey,
-      density == PlexDensity.compact ? 1 : 0,
-    );
+    await PlexSp.instance.setInt(densityKey, _densityToStored(density));
     if (notify) _notifyThemeChanged();
+  }
+
+  static int _densityToStored(PlexDensity density) {
+    return switch (density) {
+      PlexDensity.compact => 1,
+      PlexDensity.comfortable => 2,
+      PlexDensity.standard => 0,
+    };
   }
 
   /// Clear persisted preset, seed, density, and brightness.

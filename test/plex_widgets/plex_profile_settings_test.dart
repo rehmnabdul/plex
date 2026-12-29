@@ -90,7 +90,7 @@ void main() {
 
       expect(PlexTheme.getThemePresetId(), isNull);
       expect(PlexSp.instance.getInt(PlexTheme.themeSeedKey), isNull);
-      expect(PlexTheme.getDensity(), PlexDensity.comfortable);
+      expect(PlexTheme.getDensity(), PlexDensity.standard);
       expect(PlexTheme.getBrightnessMode(), ThemeMode.system);
       expect(PlexTheme.getActiveSeed(), const Color(0xFF26A9E1));
     },
@@ -118,7 +118,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(Dialog), findsOneWidget);
-    expect(find.text('Profile and settings'), findsOneWidget);
+    expect(find.text('Profile and settings'), findsNothing);
+    expect(find.byTooltip('Close'), findsOneWidget);
     expect(find.text('Guest'), findsOneWidget);
     expect(
       find.text('This app is running without a signed-in user.'),
@@ -168,6 +169,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(PlexTheme.getDensity(), PlexDensity.compact);
 
+      await tester.tap(find.text('Comfortable'));
+      await tester.pumpAndSettle();
+      expect(PlexTheme.getDensity(), PlexDensity.comfortable);
+      expect(PlexSp.instance.getInt(PlexTheme.densityKey), 2);
+
       await tester.ensureVisible(find.text('Animations'));
       await tester.tap(find.text('Animations'));
       await tester.pumpAndSettle();
@@ -177,7 +183,7 @@ void main() {
       await tester.tap(find.text('Reset appearance'));
       await tester.pumpAndSettle();
       expect(PlexTheme.getThemePresetId(), isNull);
-      expect(PlexTheme.getDensity(), PlexDensity.comfortable);
+      expect(PlexTheme.getDensity(), PlexDensity.standard);
       expect(PlexTheme.getBrightnessMode(), ThemeMode.system);
       expect(isPlexAnimationsEnable(), isTrue);
     },

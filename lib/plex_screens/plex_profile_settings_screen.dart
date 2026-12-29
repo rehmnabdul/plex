@@ -204,13 +204,7 @@ class _PlexProfileSettingsPanelState extends State<PlexProfileSettingsPanel> {
               ),
               child: Row(
                 children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      'Profile and settings',
-                      style: Theme.of(context).textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                  ),
+                  const Spacer(),
                   IconButton(
                     tooltip: 'Close',
                     onPressed: () => Navigator.of(context).maybePop(),
@@ -476,8 +470,20 @@ class _AppearanceCard extends StatelessWidget {
               children: <Widget>[
                 Expanded(
                   child: _ChoiceTile(
-                    selected: PlexTheme.getDensity() == PlexDensity.comfortable,
+                    selected: PlexTheme.getDensity() == PlexDensity.standard,
                     icon: Icons.view_agenda_outlined,
+                    label: 'Standard',
+                    onTap: () async {
+                      await PlexTheme.setDensity(PlexDensity.standard);
+                      await onChanged();
+                    },
+                  ),
+                ),
+                const SizedBox(width: PlexDim.small),
+                Expanded(
+                  child: _ChoiceTile(
+                    selected: PlexTheme.getDensity() == PlexDensity.comfortable,
+                    icon: Icons.density_medium,
                     label: 'Comfortable',
                     onTap: () async {
                       await PlexTheme.setDensity(PlexDensity.comfortable);

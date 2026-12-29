@@ -66,6 +66,14 @@ void main() {
     expect(PlexTheme.getDensity(), PlexDensity.compact);
     expect(PlexSp.instance.getInt(PlexTheme.densityKey), 1);
 
+    await PlexTheme.setDensity(PlexDensity.comfortable, notify: false);
+    expect(PlexTheme.getDensity(), PlexDensity.comfortable);
+    expect(PlexSp.instance.getInt(PlexTheme.densityKey), 2);
+
+    await PlexTheme.setDensity(PlexDensity.standard, notify: false);
+    expect(PlexTheme.getDensity(), PlexDensity.standard);
+    expect(PlexSp.instance.getInt(PlexTheme.densityKey), 0);
+
     PlexTheme.setBrightnessMode(ThemeMode.system);
     expect(PlexTheme.getBrightnessMode(), ThemeMode.system);
     PlexTheme.setBrightnessMode(ThemeMode.dark);
@@ -78,6 +86,32 @@ void main() {
     expect(PlexTheme.getThemePresetId(), isNull);
     expect(PlexTheme.getActiveSeed(), const Color(0xFF26A9E1));
   });
+
+  test('stored density 0 stays the loosest standard layout', () async {
+    await _initPrefs(<String, Object>{PlexTheme.densityKey: 0});
+    _buildApp(themeFromColor: const Color(0xFF26A9E1));
+
+    expect(PlexTheme.getDensity(), PlexDensity.standard);
+    expect(
+      PlexTheme.getThemeByBrightness(Brightness.light).visualDensity,
+      VisualDensity.standard,
+    );
+  });
+
+  test(
+    'comfortable density maps to Flutter VisualDensity.comfortable',
+    () async {
+      await PlexTheme.setDensity(PlexDensity.comfortable, notify: false);
+
+      final ThemeData theme = PlexTheme.getThemeByBrightness(Brightness.light);
+      expect(PlexTheme.getDensity(), PlexDensity.comfortable);
+      expect(
+        theme.extension<PlexThemeData>()!.density,
+        PlexDensity.comfortable,
+      );
+      expect(theme.visualDensity, VisualDensity.comfortable);
+    },
+  );
 
   test(
     'getThemeByBrightness attaches PlexThemeData and applies density',

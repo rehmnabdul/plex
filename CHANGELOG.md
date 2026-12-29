@@ -1,3 +1,32 @@
+## 1.0.11
+
+### New
+- Match Plex density to Flutter's three named levels: `PlexDensity.standard`, `PlexDensity.comfortable`, and `PlexDensity.compact`
+- Add a Comfortable middle density between Standard and Compact in profile settings, Theme Studio, and `PlexDataGrid`
+
+### Updates
+- Default density is now `PlexDensity.standard`, which keeps the previous loosest layout
+- Persist `UseDensity` as `0` standard, `1` compact, and `2` comfortable. Stored `0` stays the loosest layout
+- Map Standard / Comfortable / Compact to `VisualDensity.standard` / `.comfortable` / `.compact`
+- Set `PlexDataGrid` row heights to 44 / 40 / 34 and header heights to 44 / 41 / 38
+- Cycle the data-grid density toggle through all three levels
+- Remove the "Profile and settings" title from the top of the profile dialog
+
+### Notes
+- `PlexDensity.comfortable` previously meant the loosest layout. It now means Flutter's middle density
+- Apps that set `PlexDensity.comfortable` explicitly now get the middle spacing. Use `PlexDensity.standard` for the previous default look
+
+## 1.0.10
+
+### New
+- Add a profile and settings dialog opened from the dashboard user capsule
+- Add appearance controls for theme preset, custom seed, brightness, density, and motion
+- Add `PlexProfileSettingsScreen` and `showPlexProfileSettingsDialog`
+
+### Updates
+- Move dashboard appearance menus into the profile settings dialog
+- Keep the dashboard app bar focused on the user capsule and existing actions
+
 ## 1.0.9
 
 ### New

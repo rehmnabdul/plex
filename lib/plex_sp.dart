@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// This class allow user to save and get persistent data
@@ -9,6 +10,12 @@ class PlexSp {
 
   Future initialize() async {
     _prefs ??= await SharedPreferences.getInstance();
+  }
+
+  /// Clears the cached [SharedPreferences] instance so tests can re-init.
+  @visibleForTesting
+  void resetForTest() {
+    _prefs = null;
   }
 
   static PlexSp instance = PlexSp._();

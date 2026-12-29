@@ -12,7 +12,8 @@ class PlexDashboardConfig {
     this.showAnimationSwitch = true,
     this.showThemeSwitch = true,
     this.showBrightnessSwitch = true,
-    this.showMaterialSwitch = true,
+    this.showThemePresetSwitch = true,
+    this.showDensitySwitch = true,
     this.navigationRailElevation,
     this.navigationRailBackgroundColor,
     this.hideNavigationRailLogo = false,
@@ -41,7 +42,8 @@ class PlexDashboardConfig {
   final bool showAnimationSwitch;
   final bool showThemeSwitch;
   final bool showBrightnessSwitch;
-  final bool showMaterialSwitch;
+  final bool showThemePresetSwitch;
+  final bool showDensitySwitch;
 
   final bool useBackground;
   final PlexBackgroundType backgroundType;
@@ -110,16 +112,16 @@ class PlexDashboardConfig {
 /// Application shell with navigation rail, app bar, and dashboard pages.
 class PlexDashboardScreen extends PlexScreen {
   const PlexDashboardScreen(
-    this.handleBrightnessChange,
-    this.handleMaterialVersionChange, {
+    this.handleBrightnessChange, {
     super.key,
     super.useScaffold,
     super.useBackground,
     super.backgroundType,
+    this.handleThemeChanged,
   });
 
   final Function(ThemeMode mode) handleBrightnessChange;
-  final Function() handleMaterialVersionChange;
+  final VoidCallback? handleThemeChanged;
 
   @override
   PlexState<PlexDashboardScreen> createState() => _PlexDashboardScreenState();
@@ -658,30 +660,116 @@ class _PlexDashboardScreenState extends PlexState<PlexDashboardScreen> {
                       ),
                     },
                     if (PlexApp.app.dashboardConfig!.showThemeSwitch &&
-                        (PlexApp.app.dashboardConfig!.showMaterialSwitch ||
+                        (PlexApp.app.dashboardConfig!.showBrightnessSwitch ||
                             PlexApp
                                 .app
                                 .dashboardConfig!
-                                .showBrightnessSwitch)) ...{
+                                .showThemePresetSwitch ||
+                            PlexApp
+                                .app
+                                .dashboardConfig!
+                                .showDensitySwitch)) ...{
                       SubmenuButton(
                         menuChildren: <Widget>[
-                          if (!PlexApp.app.forceMaterial3 &&
-                              PlexApp
-                                  .app
-                                  .dashboardConfig!
-                                  .showMaterialSwitch) ...{
+                          if (PlexApp
+                              .app
+                              .dashboardConfig!
+                              .showThemePresetSwitch) ...{
                             MenuItemButton(
                               onPressed: () {
-                                widget.handleMaterialVersionChange();
+                                showDialog(
+                                  context: context,
+                                  useSafeArea: true,
+                                  builder: (dialogContext) {
+                                    return AlertDialog(
+                                      title: const Text('Select Theme Preset'),
+                                      content: SizedBox(
+                                        width: 320,
+                                        child: ListView(
+                                          shrinkWrap: true,
+                                          children: [
+                                            for (final preset
+                                                in PlexApp.app.themePresets)
+                                              ListTile(
+                                                leading: CircleAvatar(
+                                                  backgroundColor: preset.seed,
+                                                  radius: 12,
+                                                ),
+                                                title: Text(preset.name),
+                                                trailing:
+                                                    PlexTheme.getThemePresetId() ==
+                                                        preset.id
+                                                    ? const Icon(
+                                                        Icons.check_circle,
+                                                      )
+                                                    : null,
+                                                onTap: () async {
+                                                  await PlexTheme.setThemePreset(
+                                                    preset.id,
+                                                  );
+                                                  widget.handleThemeChanged
+                                                      ?.call();
+                                                  if (dialogContext.mounted) {
+                                                    Navigator.of(dialogContext)
+                                                        .pop();
+                                                  }
+                                                },
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
                               },
-                              leadingIcon: const Icon(Icons.layers_outlined),
-                              trailingIcon: Switch(
-                                value: PlexTheme.isMaterial3(),
-                                onChanged: (bool value) {
-                                  widget.handleMaterialVersionChange();
-                                },
-                              ),
-                              child: const Text("Material 3"),
+                              leadingIcon: const Icon(Icons.palette_outlined),
+                              child: const Text('Theme Preset'),
+                            ),
+                          },
+                          if (PlexApp
+                              .app
+                              .dashboardConfig!
+                              .showDensitySwitch) ...{
+                            MenuItemButton(
+                              onPressed: () {
+                                showDialog(
+                                  context: context,
+                                  useSafeArea: true,
+                                  builder: (dialogContext) {
+                                    return AlertDialog(
+                                      title: const Text('Select Density'),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () async {
+                                            await PlexTheme.setDensity(
+                                              PlexDensity.comfortable,
+                                            );
+                                            widget.handleThemeChanged?.call();
+                                            if (dialogContext.mounted) {
+                                              Navigator.of(dialogContext).pop();
+                                            }
+                                          },
+                                          child: const Text('Comfortable'),
+                                        ),
+                                        TextButton(
+                                          onPressed: () async {
+                                            await PlexTheme.setDensity(
+                                              PlexDensity.compact,
+                                            );
+                                            widget.handleThemeChanged?.call();
+                                            if (dialogContext.mounted) {
+                                              Navigator.of(dialogContext).pop();
+                                            }
+                                          },
+                                          child: const Text('Compact'),
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                );
+                              },
+                              leadingIcon: const Icon(Icons.density_medium),
+                              child: const Text('Density'),
                             ),
                           },
                           if (PlexApp

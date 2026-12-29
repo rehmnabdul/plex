@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.ab" "\0"
-            VALUE "FileDescription", "plex_app" "\0"
+            VALUE "FileDescription", "Plex Gallery" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "plex_app" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2023 com.ab. All rights reserved." "\0"
             VALUE "OriginalFilename", "plex_app.exe" "\0"
-            VALUE "ProductName", "plex_app" "\0"
+            VALUE "ProductName", "Plex Gallery" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

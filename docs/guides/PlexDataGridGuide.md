@@ -334,7 +334,7 @@ Export uses `PlexPrinter`. Cell text comes from `value`.
 
 ## Example app
 
-See [`example/lib/screens/plex_data_grid_demo_screen.dart`](../../example/lib/screens/plex_data_grid_demo_screen.dart). Dashboard route: **Tables → PlexDataGrid** (`/data-grid`).
+See [`example/lib/pages/tables/table_pages.dart`](../../example/lib/pages/tables/table_pages.dart). Dashboard route: **Tables → PlexDataGrid** (`/tables/data-grid`).
 
 ## Gotchas
 

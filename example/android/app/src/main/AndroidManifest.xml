@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
           package="com.ab.plex_app">
     <application
-            android:label="plex_app"
+            android:label="Plex Gallery"
             android:name="${applicationName}"
             android:icon="@mipmap/ic_launcher">
         <activity

@@ -1,3 +1,24 @@
+## 1.0.9
+
+### New
+- Add named theme presets, custom seed colors, density switching, and `PlexBrandConfig` overlays persisted through `PlexTheme`
+- Add dashboard theme preset and density menus
+- Add widget usage guides under `docs/guides/`
+- Replace the example app with a gallery catalog, Theme Studio, and gallery screenshots
+
+### Updates
+- Plex themes always use Material 3. Material 2 is no longer a runtime option
+- Remove Material-version APIs: `PlexApp.forceMaterial3`, `PlexDashboardConfig.showMaterialSwitch`, `PlexTheme.applyMaterial3`, `PlexTheme.isMaterial3`, `PlexTheme.setMaterial3`, and `PlexTheme.material3Key`
+- Remove the dashboard Material 3 switch
+- Ignore a leftover `UseMaterial3` preference so existing installs move to Material 3
+- Build separate light and dark color schemes from `themeFromImage`
+- Make `PlexNavigationRail` scroll when the available height is finite
+
+### Notes
+- Apps that passed `forceMaterial3:` or `showMaterialSwitch:`, or called the Material 3 persist/apply APIs, must drop those call sites
+- `PlexTheme.appTheme` is still supported. Plex now forces Material 3 on that custom theme
+- `PlexDashboardScreen` no longer takes a Material-version callback
+
 ## 1.0.8
 
 ### Updates

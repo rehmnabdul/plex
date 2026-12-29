@@ -563,7 +563,7 @@ packages:
       path: ".."
       relative: true
     source: path
-    version: "1.0.8"
+    version: "1.0.9"
   plugin_platform_interface:
     dependency: transitive
     description:
@@ -637,7 +637,7 @@ packages:
     source: hosted
     version: "2.4.7"
   shared_preferences:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: shared_preferences
       sha256: "1e85e0dccf5b4a016077fea7dfbb4a7cb39c759ac1596fcf60c06deadb7da91f"

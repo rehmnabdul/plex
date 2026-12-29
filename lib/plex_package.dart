@@ -99,9 +99,16 @@ class PlexApp extends StatefulWidget {
   ///This color will be used to generate app theme
   final Color themeFromColor;
   var imageColorScheme = const ColorScheme.light();
+  var imageColorSchemeDark = const ColorScheme.dark();
 
-  ///[forceMaterial3] will force app theme to use material3
-  final bool forceMaterial3;
+  /// Optional brand overlay merged with the active theme preset.
+  final PlexBrandConfig? brandConfig;
+
+  /// Named presets shown by the dashboard theme picker.
+  final List<PlexThemePreset> themePresets;
+
+  /// Preset applied on first launch when none is persisted.
+  final String? initialThemePresetId;
 
   ///[scrollBehaviour] will force app to use provided scroll behaviour
   final PlexScrollBehavior? scrollBehaviour;
@@ -159,6 +166,9 @@ class PlexApp extends StatefulWidget {
     this.pages,
     this.themeFromColor = const Color(0xFF007AD7),
     this.themeFromImage,
+    this.brandConfig,
+    this.themePresets = PlexThemePresets.builtIn,
+    this.initialThemePresetId,
     this.unknownRoute,
     this.useAuthorization = false,
     this.customDrawerHeader,
@@ -166,7 +176,6 @@ class PlexApp extends StatefulWidget {
     this.loginConfig,
     this.onInitializationComplete,
     this.onLogout,
-    this.forceMaterial3 = false,
     this.scrollBehaviour,
   }) {
     if (dashboardConfig == null && pages == null) {
@@ -299,7 +308,6 @@ class PlexApp extends StatefulWidget {
 
 class _PlexAppState extends State<PlexApp> {
   bool _initialized = false;
-  bool useMaterial3 = false;
   var themeMode = ThemeMode.light;
 
   ///This method will use bool to switch between light and dark mode
@@ -310,19 +318,25 @@ class _PlexAppState extends State<PlexApp> {
     });
   }
 
-  ///This method will use to switch between Material 2 and Material 3
-  void handleMaterialVersionChange() {
-    setState(() {
-      useMaterial3 = !useMaterial3;
-      PlexTheme.setMaterial3(useMaterial3);
-    });
+  /// Rebuild after preset, seed, or density changes.
+  void handleThemeChanged() {
+    setState(() {});
   }
 
   @override
   void initState() {
     super.initState();
     Get.config(enableLog: false);
+    PlexTheme.bindRebuild(handleThemeChanged);
+    PlexTheme.bindBrightness(handleBrightnessChange);
     initializePlex();
+  }
+
+  @override
+  void dispose() {
+    PlexTheme.bindRebuild(null);
+    PlexTheme.bindBrightness(null);
+    super.dispose();
   }
 
   void initializePlex() {
@@ -333,14 +347,19 @@ class _PlexAppState extends State<PlexApp> {
         widget.imageColorScheme = await ColorScheme.fromImageProvider(
           provider: widget.themeFromImage!,
         );
+        widget.imageColorSchemeDark = await ColorScheme.fromImageProvider(
+          provider: widget.themeFromImage!,
+          brightness: Brightness.dark,
+        );
       }
-      useMaterial3 = widget.forceMaterial3
-          ? widget.forceMaterial3
-          : PlexTheme.isMaterial3();
-      if (widget.forceMaterial3) PlexTheme.setMaterial3(true);
-      themeMode = PlexTheme.isDarkMode(context)
-          ? ThemeMode.dark
-          : ThemeMode.light;
+      if (PlexSp.instance.getString(PlexTheme.themePresetKey) == null &&
+          widget.initialThemePresetId != null) {
+        await PlexTheme.setThemePreset(
+          widget.initialThemePresetId!,
+          notify: false,
+        );
+      }
+      themeMode = PlexTheme.getBrightnessMode();
       widget.onInitializationComplete?.call();
       setState(() {
         _initialized = true;
@@ -354,6 +373,7 @@ class _PlexAppState extends State<PlexApp> {
       return ToastificationWrapper(
         child: MaterialApp(
           title: widget.appInfo.title,
+          theme: ThemeData(useMaterial3: true),
           debugShowCheckedModeBanner: false,
           home: Scaffold(
             body: Padding(
@@ -417,7 +437,7 @@ class _PlexAppState extends State<PlexApp> {
           if (widget.dashboardConfig != null) ...{
             PlexRoutesPaths.homePath: (_) => PlexDashboardScreen(
               handleBrightnessChange,
-              handleMaterialVersionChange,
+              handleThemeChanged: handleThemeChanged,
               useScaffold: true,
               useBackground: widget.dashboardConfig!.useBackground,
               backgroundType: widget.dashboardConfig!.backgroundType,

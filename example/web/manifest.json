@@ -1,11 +1,11 @@
 {
-  "name": "plex_app",
-  "short_name": "plex_app",
+  "name": "Plex Gallery",
+  "short_name": "Plex Gallery",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#0175C2",
   "theme_color": "#0175C2",
-  "description": "Test App For Plex",
+  "description": "Plex Gallery",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [

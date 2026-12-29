@@ -79,7 +79,7 @@ class PlexNavigationRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final Widget rail = Container(
       color: backgroundColor,
       width: extended ? maxWidth : minWidth,
       child: Padding(
@@ -88,6 +88,7 @@ class PlexNavigationRail extends StatelessWidget {
           vertical: PlexDim.medium,
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (!PlexApp.app.dashboardConfig!.hideNavigationRailLogo) ...{
@@ -228,6 +229,15 @@ class PlexNavigationRail extends StatelessWidget {
           ],
         ),
       ),
+    );
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        if (constraints.maxHeight.isFinite) {
+          return SingleChildScrollView(child: rail);
+        }
+        return rail;
+      },
     );
   }
 }

@@ -4,7 +4,7 @@
 - Raise the pub.dev score by clearing static analysis and formatter issues, documenting public APIs, and adding `repository`, `issue_tracker`, and `topics` to `pubspec.yaml`
 - Upgrade direct dependencies: `cached_network_image` 4.1.2, `connectivity_plus` 7.3.2, `file_saver` 0.9.1, `mobile_scanner` 7.5.1, `toastification` 3.2.2, and Syncfusion packages 36.1.30
 - Make the web import graph WASM-safe with conditional IO/web implementations for filesystem helpers, Sembast, network images, and SignalR
-- Align the README license statement with the existing GPL-3.0 `LICENSE`
+- Relicense Plex from GPL-3.0 to the MIT License so apps can use the package, including in closed-source and commercial products
 - Fix the example package path so it resolves from this repository
 
 ### Notes

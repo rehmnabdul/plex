@@ -2,6 +2,8 @@
 
 Thank you for your interest in contributing to PLEX! Your help is greatly appreciated. This project follows best practices for Flutter open source development to ensure a high-quality, welcoming, and maintainable codebase.
 
+By submitting a contribution, you agree that it is licensed under the [MIT License](LICENSE).
+
 ## 📋 Code of Conduct
 
 By participating, you agree to abide by our [Code of Conduct](CODE_OF_CONDUCT.md).

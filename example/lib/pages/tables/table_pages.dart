@@ -30,7 +30,6 @@ class DataGridPage extends StatelessWidget {
               selectionMode: PlexDataGridSelectionMode.multiple,
               pageSize: 10,
               rowId: (GalleryEmployee row) => row.id,
-              showColumnFilters: true,
               enableGrouping: true,
               groupByColumnIds: const <String>['role', 'status'],
               enableCsvExport: true,

@@ -1,3 +1,30 @@
+## 1.0.12
+
+### New
+- Add opt-in browser-style dashboard tabs with `PlexDashboardConfig.enableDashboardTabs`
+- Open each internal dashboard page in its own tab from the rail, drawer, bottom navigation, or `navigateOnDashboard`
+- Keep open tabs mounted so page state survives tab switches
+- Add `PlexDashboardTabBar` for the dashboard tab strip
+
+### Updates
+- Highlight the side menu from the active dashboard tab when tabs are enabled
+- Reopen the default dashboard route when the last tab is closed
+- Route bottom-navigation overflow items through the same dashboard navigation path as the rail and drawer
+- Keep dashboard tab fills transparent, place the close icon at the start of each tab, and make the whole tab clickable
+- Draw a highlight border on the active dashboard tab and a light border on inactive tabs
+- Make dashboard tabs larger and easier to read
+- Right-click a dashboard tab to close this tab, other tabs, all tabs, left tabs, or right tabs
+- Show `PlexDataGrid` column filters by default. Hide them with `showColumnFilters: false`
+- Choose a `PlexDataGrid` column filter match from a menu instead of cycling modes
+- Use left and right chevrons for `PlexDataGrid` less-than and greater-than column filters
+
+### Notes
+- `enableDashboardTabs` defaults to `false`, so existing apps keep the current single-page dashboard
+- `PlexDataGrid.showColumnFilters` now defaults to `true`. Existing grids gain a per-column filter row unless they set the flag to `false`
+- External dashboard routes still open on the navigator stack and do not create tabs
+- Open tabs stay in memory for the current dashboard session and are cleared on logout or restart
+- With tabs enabled, dashboard pages stay alive until their tab is closed
+
 ## 1.0.11
 
 ### New

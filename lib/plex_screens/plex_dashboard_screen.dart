@@ -24,6 +24,8 @@ class PlexDashboardConfig {
     this.navigationRailBottomWidgets,
     this.useBackground = false,
     this.backgroundType = PlexBackgroundType.neoGlass,
+    this.enableDashboardTabs = false,
+    this.colorfulDashboardTabs = false,
   });
 
   PlexWidgetController<Widget?> _dashboardAlertUiController =
@@ -64,6 +66,20 @@ class PlexDashboardConfig {
   ///This [disableBottomNavigation] will disable Bottom Navigation from Screen
   ///Left Drawer Still visible
   final bool disableBottomNavigation;
+
+  /// When true, internal dashboard pages open as browser-style tabs.
+  ///
+  /// Existing apps keep the current single-page dashboard when this is false.
+  /// External routes still open on the navigator stack.
+  final bool enableDashboardTabs;
+
+  /// When true and [enableDashboardTabs] is true, each open tab uses a light
+  /// tint of its route color, matching title and close icon, a slightly darker
+  /// selected fill, and a darker same-hue border.
+  ///
+  /// Defaults to false, which keeps the current transparent tabs and accent
+  /// selected border.
+  final bool colorfulDashboardTabs;
 
   ///This [appbarActions] will be available on top right submenu link
   final List<MenuItemButton> Function(
@@ -130,6 +146,7 @@ class PlexDashboardScreen extends PlexScreen {
 class _PlexDashboardScreenState extends PlexState<PlexDashboardScreen> {
   final int maxBottomNavDestinations = 4;
   PlexPair<int, dynamic> navigationSelectedIndex = PlexPair.create(-1, null);
+  PlexDashboardTabSession? _tabSession;
   var notificationVisibilityController = PlexWidgetController<int>(data: 0);
   var notificationCountController = PlexWidgetController<int>(data: 0);
 
@@ -168,16 +185,169 @@ class _PlexDashboardScreenState extends PlexState<PlexDashboardScreen> {
         (element) => element.route == PlexApp.app.getInitialPath(),
       );
       navigationSelectedIndex = PlexPair.create(index == -1 ? 0 : index, null);
+      _openDefaultDashboardTab();
     }
 
     PlexApp.app.dashboardConfig?.onNavigation = (index, data) {
-      setState(() {
-        navigationSelectedIndex = PlexPair.create(
-          index == -1 ? 0 : index,
-          data,
-        );
-      });
+      _selectDashboardRoute(index, data: data);
     };
+  }
+
+  bool get _dashboardTabsEnabled =>
+      PlexApp.app.dashboardConfig?.enableDashboardTabs == true;
+
+  void _openDefaultDashboardTab() {
+    if (!_dashboardTabsEnabled) return;
+    final List<PlexRoute> routes = PlexApp.app.dashboardConfig!._routes;
+    if (routes.isEmpty) return;
+    final int defaultIndex = navigationSelectedIndex.first;
+    final PlexRoute defaultRoute = routes[defaultIndex];
+    _tabSession = PlexDashboardTabSession.openDefault(
+      defaultRouteIndex: defaultIndex,
+      defaultRoute: defaultRoute.route,
+      defaultTitle: defaultRoute.title,
+      routeCount: routes.length,
+    );
+    _syncSelectionFromTabs();
+  }
+
+  void _syncSelectionFromTabs() {
+    final PlexDashboardTabSession? session = _tabSession;
+    if (session == null) return;
+    navigationSelectedIndex = PlexPair.create(
+      session.selectedRouteIndex,
+      session.activeTab.data,
+    );
+  }
+
+  void _selectDashboardRoute(int index, {dynamic data}) {
+    final List<PlexRoute> routes = PlexApp.app.dashboardConfig!._routes;
+    if (routes.isEmpty) return;
+    final int resolvedIndex = index == -1 ? 0 : index;
+    if (resolvedIndex < 0 || resolvedIndex >= routes.length) return;
+
+    final PlexRoute route = routes[resolvedIndex];
+    if (route.external == true) {
+      Plex.toNamed(route.route);
+      return;
+    }
+
+    if (_dashboardTabsEnabled && _tabSession != null) {
+      _tabSession!.openOrActivate(
+        routeIndex: resolvedIndex,
+        route: route.route,
+        title: route.title,
+        data: data,
+      );
+      _syncSelectionFromTabs();
+      setState(() {});
+      return;
+    }
+
+    setState(() {
+      navigationSelectedIndex = PlexPair.create(resolvedIndex, data);
+    });
+  }
+
+  void _activateDashboardTab(int tabIndex) {
+    final PlexDashboardTabSession? session = _tabSession;
+    if (session == null) return;
+    session.activate(tabIndex);
+    _syncSelectionFromTabs();
+    setState(() {});
+  }
+
+  void _closeDashboardTab(int tabIndex) {
+    _applyTabSessionChange((PlexDashboardTabSession session) {
+      session.close(tabIndex);
+    });
+  }
+
+  void _closeOtherDashboardTabs(int tabIndex) {
+    _applyTabSessionChange((PlexDashboardTabSession session) {
+      session.closeOthers(tabIndex);
+    });
+  }
+
+  void _closeAllDashboardTabs() {
+    _applyTabSessionChange((PlexDashboardTabSession session) {
+      session.closeAll();
+    });
+  }
+
+  void _closeLeftDashboardTabs(int tabIndex) {
+    _applyTabSessionChange((PlexDashboardTabSession session) {
+      session.closeLeft(tabIndex);
+    });
+  }
+
+  void _closeRightDashboardTabs(int tabIndex) {
+    _applyTabSessionChange((PlexDashboardTabSession session) {
+      session.closeRight(tabIndex);
+    });
+  }
+
+  void _applyTabSessionChange(
+    void Function(PlexDashboardTabSession session) change,
+  ) {
+    final PlexDashboardTabSession? session = _tabSession;
+    if (session == null) return;
+    change(session);
+    _syncSelectionFromTabs();
+    setState(() {});
+  }
+
+  Widget _buildDashboardPageBody(BuildContext context) {
+    final List<PlexRoute> routes = PlexApp.app.dashboardConfig!._routes;
+    final PlexDashboardTabSession? session = _tabSession;
+    if (_dashboardTabsEnabled && session != null) {
+      return Column(
+        children: [
+          PlexDashboardTabBar(
+            titles: session.tabs
+                .map((PlexDashboardTab tab) => tab.title)
+                .toList(),
+            colorful:
+                PlexApp.app.dashboardConfig?.colorfulDashboardTabs == true,
+            colors: session.tabs.map((PlexDashboardTab tab) {
+              final PlexRoute route = routes[tab.routeIndex];
+              return plexDashboardTabBaseColor(
+                route: route.route,
+                color: route.color,
+              );
+            }).toList(),
+            activeIndex: session.activeTabIndex,
+            onSelect: _activateDashboardTab,
+            onClose: _closeDashboardTab,
+            onCloseOthers: _closeOtherDashboardTabs,
+            onCloseAll: _closeAllDashboardTabs,
+            onCloseLeft: _closeLeftDashboardTabs,
+            onCloseRight: _closeRightDashboardTabs,
+          ),
+          Expanded(
+            child: IndexedStack(
+              index: session.activeTabIndex,
+              sizing: StackFit.expand,
+              children: [
+                for (final PlexDashboardTab tab in session.tabs)
+                  KeyedSubtree(
+                    key: ValueKey<String>('${tab.route}#${tab.instanceId}'),
+                    child: routes[tab.routeIndex].screen(
+                      context,
+                      data: tab.data,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    return routes[navigationSelectedIndex.first].screen(
+      context,
+      data: navigationSelectedIndex.second,
+    );
   }
 
   @override
@@ -199,16 +369,7 @@ class _PlexDashboardScreenState extends PlexState<PlexDashboardScreen> {
       selectedIndex: navigationSelectedIndex.first,
       onDestinationSelected: (index) {
         key.currentState?.closeDrawer();
-
-        var route = PlexApp.app.dashboardConfig!._routes[index];
-        if (route.external == true) {
-          Plex.toNamed(route.route);
-          return;
-        } else {
-          setState(() {
-            navigationSelectedIndex = PlexPair.create(index, null);
-          });
-        }
+        _selectDashboardRoute(index);
       },
       children: [
         if (PlexApp.app.customDrawerHeader != null) ...{
@@ -248,15 +409,7 @@ class _PlexDashboardScreenState extends PlexState<PlexDashboardScreen> {
       labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
       animationDuration: const Duration(milliseconds: 500),
       onDestinationSelected: (int index) {
-        var route = PlexApp.app.dashboardConfig!._routes[index];
-        if (route.external == true) {
-          Plex.toNamed(route.route);
-          return;
-        } else {
-          setState(() {
-            navigationSelectedIndex = PlexPair.create(index, null);
-          });
-        }
+        _selectDashboardRoute(index);
       },
       destinations: [
         if (PlexApp.app.dashboardConfig!._routes.length >
@@ -278,14 +431,11 @@ class _PlexDashboardScreenState extends PlexState<PlexDashboardScreen> {
                   .map(
                     (e) => MenuItemButton(
                       onPressed: () {
-                        setState(() {
-                          navigationSelectedIndex = PlexPair.create(
-                            PlexApp.app.dashboardConfig!._routes.indexWhere(
-                              (i) => i.route == e.route,
-                            ),
-                            null,
-                          );
-                        });
+                        _selectDashboardRoute(
+                          PlexApp.app.dashboardConfig!._routes.indexWhere(
+                            (i) => i.route == e.route,
+                          ),
+                        );
                       },
                       leadingIcon: e.logo ?? const Icon(Icons.logout),
                       child: Text(e.shortTitle ?? e.title),
@@ -390,12 +540,7 @@ class _PlexDashboardScreenState extends PlexState<PlexDashboardScreen> {
                       selectedDestination: navigationSelectedIndex.first,
                       destinations: PlexApp.app.dashboardConfig!._routes,
                       onSelectDestination: (index) {
-                        setState(() {
-                          navigationSelectedIndex = PlexPair.create(
-                            index,
-                            null,
-                          );
-                        });
+                        _selectDashboardRoute(index);
                       },
                     ),
                   ),
@@ -435,14 +580,7 @@ class _PlexDashboardScreenState extends PlexState<PlexDashboardScreen> {
                     return data ?? Container();
                   },
                 ),
-                Expanded(
-                  child: PlexApp
-                      .app
-                      .dashboardConfig!
-                      ._routes[navigationSelectedIndex.first]
-                      .screen
-                      .call(context, data: navigationSelectedIndex.second),
-                ),
+                Expanded(child: _buildDashboardPageBody(context)),
               ],
             ),
           ),

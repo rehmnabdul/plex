@@ -468,6 +468,57 @@ void main() {
     );
   });
 
+  testWidgets('column filter match menu lists modes and selects equals', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_wrap(_grid(showColumnFilters: true)));
+
+    await tester.tap(
+      find.byKey(const Key('plex-data-grid-column-filter-match-name')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Contains'), findsOneWidget);
+    expect(find.text('Equals'), findsOneWidget);
+    expect(find.text('Starts with'), findsOneWidget);
+    expect(find.text('Greater than'), findsOneWidget);
+    expect(find.text('Less than'), findsOneWidget);
+
+    await tester.tap(
+      find.byKey(const Key('plex-data-grid-column-filter-match-name-equals')),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('plex-data-grid-column-filter-name')),
+      'Al',
+    );
+    await tester.pump();
+
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-1')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-2')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-3')),
+      findsNothing,
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('plex-data-grid-column-filter-name')),
+      'Alice',
+    );
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-2')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('grouping collapses rows under group headers', (tester) async {
     await tester.pumpWidget(
       _wrap(
@@ -668,6 +719,47 @@ void main() {
     expect(find.byKey(const Key('plex-data-grid-excel')), findsOneWidget);
     expect(find.byKey(const Key('plex-data-grid-pdf')), findsOneWidget);
     expect(find.byKey(const Key('plex-data-grid-group-by')), findsOneWidget);
+  });
+
+  testWidgets('column filters are on by default and can be disabled', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        PlexDataGrid<_Person>(
+          columns: _columns,
+          rows: _people,
+          rowId: (_Person row) => row.id,
+        ),
+      ),
+    );
+    expect(
+      find.byKey(const Key('plex-data-grid-column-filter-name')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('plex-data-grid-column-filter-age')),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        PlexDataGrid<_Person>(
+          columns: _columns,
+          rows: _people,
+          rowId: (_Person row) => row.id,
+          showColumnFilters: false,
+        ),
+      ),
+    );
+    expect(
+      find.byKey(const Key('plex-data-grid-column-filter-name')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const Key('plex-data-grid-column-filter-age')),
+      findsNothing,
+    );
   });
 
   testWidgets('export buttons appear when flags are on', (tester) async {
@@ -1115,6 +1207,42 @@ void main() {
     ).width;
     expect(autoWidth, greaterThan(fixedWidth));
   });
+
+  testWidgets(
+    'horizontal drag does not throw Scrollbar PrimaryScrollController',
+    (tester) async {
+      final List<PlexDataGridColumn<_Person>> wideColumns =
+          <PlexDataGridColumn<_Person>>[
+            for (int i = 0; i < 8; i++)
+              PlexDataGridColumn<_Person>(
+                id: 'c$i',
+                title: 'Col$i',
+                width: 180,
+                value: (_Person row) => '${row.name}-$i',
+              ),
+          ];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(
+            platform: TargetPlatform.windows,
+            useMaterial3: true,
+            extensions: <ThemeExtension<dynamic>>[PlexThemeData.fallback()],
+          ),
+          home: Scaffold(
+            body: SizedBox(
+              width: 900,
+              height: 640,
+              child: _grid(columns: wideColumns, frozenColumnCount: 0),
+            ),
+          ),
+        ),
+      );
+      await tester.drag(find.text('Bob-0'), const Offset(-240, 0));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 class _MutablePerson {

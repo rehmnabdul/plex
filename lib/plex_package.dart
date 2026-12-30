@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:plex/plex_route.dart';
+import 'package:plex/plex_screens/plex_dashboard_tab_session.dart';
 import 'package:plex/plex_screens/plex_login_screen.dart';
 import 'package:plex/plex_screens/plex_profile_settings_screen.dart';
 import 'package:plex/plex_screens/plex_screen.dart';
@@ -25,6 +26,7 @@ import 'package:plex/plex_widget.dart';
 import 'package:plex/plex_widgets/plex_app_bar.dart';
 import 'package:plex/plex_widgets/plex_card.dart';
 import 'package:plex/plex_widgets/plex_card_glass.dart';
+import 'package:plex/plex_widgets/plex_dashboard_tab_bar.dart';
 import 'package:plex/plex_widgets/plex_navigation_rail.dart';
 import 'package:toastification/toastification.dart';
 

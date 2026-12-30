@@ -64,6 +64,7 @@ Widget buildGalleryApp() {
       showDensitySwitch: true,
       enableNotifications: true,
       showAnimationSwitch: true,
+      enableDashboardTabs: true,
       dashboardScreens: GalleryRoutes.dashboardScreens(),
     ),
     pages: GalleryRoutes.stackedPages(),

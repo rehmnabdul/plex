@@ -31,6 +31,10 @@ class PlexRoute {
   ///Use this [external] to navigate this screen on stack instead dashboard
   bool external;
 
+  /// Optional base color for this route's dashboard tab when colorful tabs
+  /// are enabled. When null, the tab bar uses a stable palette color.
+  Color? color;
+
   ///Default constructor
   PlexRoute({
     required this.route,
@@ -46,5 +50,6 @@ class PlexRoute {
     this.tagDescription,
     this.tagBgColor,
     this.tagTextColor,
+    this.color,
   });
 }

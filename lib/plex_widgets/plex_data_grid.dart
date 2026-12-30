@@ -1062,7 +1062,7 @@ class PlexDataGrid<T> extends StatefulWidget {
     this.enableCsvExport = true,
     this.enableExcelExport = true,
     this.enablePdfExport = true,
-    this.showColumnFilters = false,
+    this.showColumnFilters = true,
     this.enableGrouping = true,
     this.groupByColumnId,
     this.groupByColumnIds,
@@ -1123,6 +1123,7 @@ class PlexDataGrid<T> extends StatefulWidget {
   final bool enablePdfExport;
 
   /// Shows a filter row under the header (contains / equals per [PlexDataGridColumn.filterable] column).
+  /// Default `true`. Set `false` to hide column search.
   final bool showColumnFilters;
 
   /// Shows a group-by control in the toolbar. Default `true`. Users can
@@ -1236,6 +1237,7 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
   late List<T> _workingRows;
   final ScrollController _frozenVertical = ScrollController();
   final ScrollController _scrollVertical = ScrollController();
+  final ScrollController _horizontal = ScrollController();
   bool _syncingVertical = false;
 
   @override
@@ -1292,6 +1294,7 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
     _searchController.dispose();
     _frozenVertical.dispose();
     _scrollVertical.dispose();
+    _horizontal.dispose();
     for (final TextEditingController controller in _filterControllers.values) {
       controller.dispose();
     }
@@ -1451,19 +1454,23 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
         PlexDataGridFilterMatch.lessThan,
       ];
 
-  String _matchTooltip(PlexDataGridFilterMatch match) {
+  String _matchLabel(PlexDataGridFilterMatch match) {
     switch (match) {
       case PlexDataGridFilterMatch.equals:
-        return 'Match: equals';
+        return 'Equals';
       case PlexDataGridFilterMatch.startsWith:
-        return 'Match: starts with';
+        return 'Starts with';
       case PlexDataGridFilterMatch.greaterThan:
-        return 'Match: greater than';
+        return 'Greater than';
       case PlexDataGridFilterMatch.lessThan:
-        return 'Match: less than';
+        return 'Less than';
       case PlexDataGridFilterMatch.contains:
-        return 'Match: contains';
+        return 'Contains';
     }
+  }
+
+  String _matchTooltip(PlexDataGridFilterMatch match) {
+    return 'Match: ${_matchLabel(match).toLowerCase()}';
   }
 
   IconData _matchIcon(PlexDataGridFilterMatch match) {
@@ -1473,28 +1480,26 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
       case PlexDataGridFilterMatch.startsWith:
         return Icons.short_text;
       case PlexDataGridFilterMatch.greaterThan:
-        return Icons.keyboard_arrow_up;
+        return Icons.chevron_right;
       case PlexDataGridFilterMatch.lessThan:
-        return Icons.keyboard_arrow_down;
+        return Icons.chevron_left;
       case PlexDataGridFilterMatch.contains:
         return Icons.filter_alt;
     }
   }
 
-  void _toggleFilterMatch(String columnId) {
+  void _setFilterMatch(String columnId, PlexDataGridFilterMatch match) {
     setState(() {
-      final int i = _matchCycle.indexOf(_matchFor(columnId));
-      final PlexDataGridFilterMatch next =
-          _matchCycle[(i < 0 ? 0 : i + 1) % _matchCycle.length];
-      _filterMatch[columnId] = next;
+      _filterMatch[columnId] = match;
       final PlexDataGridColumnFilter? existing = _columnFilters[columnId];
       if (existing != null) {
         _columnFilters[columnId] = PlexDataGridColumnFilter(
           columnId: columnId,
           query: existing.query,
-          match: next,
+          match: match,
         );
       }
+      _pageIndex = 0;
     });
   }
 
@@ -2180,7 +2185,7 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
     if (pageLines.isEmpty) return _buildEmpty(theme, colors);
     return ListView.builder(
       controller: controller,
-      primary: controller == null ? null : false,
+      primary: false,
       itemCount: scrollingLines.length,
       itemExtent: lineHeights == null ? _rowHeight(density) : null,
       itemBuilder: (BuildContext context, int index) {
@@ -2290,7 +2295,14 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
             ? math.max(minWidth, constraints.maxWidth)
             : minWidth;
         return Scrollbar(
+          controller: _horizontal,
+          notificationPredicate: (ScrollNotification notification) {
+            return notification.depth == 0 &&
+                notification.metrics.axis == Axis.horizontal;
+          },
           child: SingleChildScrollView(
+            controller: _horizontal,
+            primary: false,
             scrollDirection: Axis.horizontal,
             child: SizedBox(
               width: gridWidth,
@@ -2445,6 +2457,8 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
         ),
         Expanded(
           child: SingleChildScrollView(
+            controller: _horizontal,
+            primary: false,
             scrollDirection: Axis.horizontal,
             child: SizedBox(
               width: math.max(1, scrollWidth),
@@ -2605,16 +2619,49 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
                           isDense: true,
                           hintText: 'Filter',
                           hintStyle: TextStyle(color: colors.textMuted),
-                          suffixIcon: IconButton(
+                          suffixIcon: PopupMenuButton<PlexDataGridFilterMatch>(
                             key: Key(
                               'plex-data-grid-column-filter-match-${column.id}',
                             ),
                             tooltip: _matchTooltip(_matchFor(column.id)),
+                            padding: EdgeInsets.zero,
+                            iconSize: 14,
                             icon: Icon(
                               _matchIcon(_matchFor(column.id)),
                               size: 14,
                             ),
-                            onPressed: () => _toggleFilterMatch(column.id),
+                            onSelected: (PlexDataGridFilterMatch match) =>
+                                _setFilterMatch(column.id, match),
+                            itemBuilder: (BuildContext context) {
+                              final PlexDataGridFilterMatch current = _matchFor(
+                                column.id,
+                              );
+                              return <PopupMenuEntry<PlexDataGridFilterMatch>>[
+                                for (final PlexDataGridFilterMatch match
+                                    in _matchCycle)
+                                  PopupMenuItem<PlexDataGridFilterMatch>(
+                                    key: Key(
+                                      'plex-data-grid-column-filter-match-${column.id}-${match.name}',
+                                    ),
+                                    value: match,
+                                    child: Row(
+                                      children: <Widget>[
+                                        Icon(_matchIcon(match), size: 16),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(_matchLabel(match)),
+                                        ),
+                                        if (match == current)
+                                          Icon(
+                                            Icons.check,
+                                            size: 16,
+                                            color: colors.brandPrimary,
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                              ];
+                            },
                           ),
                           suffixIconConstraints: const BoxConstraints(
                             minWidth: 28,

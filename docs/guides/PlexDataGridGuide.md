@@ -154,7 +154,7 @@ onSearch: (String query) {},
 
 Toolbar search uses `showSearch` (default `true`).
 
-`showColumnFilters` default is **`false`**. When `true`, each `filterable` column gets a field. Match modes:
+`showColumnFilters` default is **`true`**. Each `filterable` column gets a field. Set `showColumnFilters: false` to hide the filter row. Click the suffix icon to open a menu and pick a match mode. Match modes:
 
 ```dart
 enum PlexDataGridFilterMatch {

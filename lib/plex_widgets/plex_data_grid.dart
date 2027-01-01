@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plex/plex_theme.dart';
 import 'package:plex/plex_utils/plex_dimensions.dart';
@@ -139,7 +140,7 @@ class PlexDataGridColumn<T> {
   final bool sortable;
   final bool searchable;
 
-  /// When [PlexDataGrid.showColumnFilters] is true, this column gets a filter field.
+  /// When [PlexDataGrid.showColumnFilters] is true, this column gets a header filter button.
   final bool filterable;
 
   /// Offered in the group-by toolbar control when [PlexDataGrid.enableGrouping] is true.
@@ -177,21 +178,26 @@ class PlexDataGridColumn<T> {
 /// and row heights.
 ///
 /// Auto-width samples **header + current page rows only** (after sort, filter,
-/// and paging), not the whole dataset. Custom [PlexDataGridColumn.cell]
-/// widgets are measured via [PlexDataGridColumn.value] `.toString()`; arbitrary
-/// widgets cannot be measured.
+/// and paging), not the whole dataset. Default text cells are measured with
+/// [TextPainter]. Custom [PlexDataGridColumn.cell] widgets are layout-measured
+/// by the grid at the resolved column width.
 ///
 /// Extents are cached for the frame (keyed by style + text + maxWidth).
 class PlexDataGridSizer {
-  PlexDataGridSizer({this.fontFamily = 'Roboto'});
+  PlexDataGridSizer({
+    this.fontFamily = 'Roboto',
+    this.textScaler = TextScaler.noScaling,
+  });
 
   final String fontFamily;
+  final TextScaler textScaler;
 
   static const double horizontalPadding = PlexDim.small * 2;
   static const double defaultMinWidth = 48;
   static const double defaultMaxWidth = 480;
   static const double defaultFixedWidth = 160;
   static const double sortIconExtra = 14;
+  static const double filterIconExtra = 30;
   static const double groupIconExtra = 30;
   static const double selectColumnWidth = 44;
 
@@ -250,11 +256,24 @@ class PlexDataGridSizer {
     ).height;
   }
 
+  /// Header chrome reserved beside the uppercase title.
+  double headerChromeExtra({
+    bool sortable = false,
+    bool filterable = false,
+    bool groupable = false,
+  }) {
+    return (sortable ? sortIconExtra : 0) +
+        (filterable ? filterIconExtra : 0) +
+        (groupable ? groupIconExtra : 0);
+  }
+
   /// Header label width: [title] painted uppercase + padding, plus [sortIconExtra]
-  /// when [sortable] and [groupIconExtra] when [groupable].
+  /// when [sortable], [filterIconExtra] when [filterable], and [groupIconExtra]
+  /// when [groupable].
   double measureHeaderWidth(
     String title, {
     bool sortable = false,
+    bool filterable = false,
     bool groupable = false,
     String? fontFamily,
   }) {
@@ -266,8 +285,11 @@ class PlexDataGridSizer {
           fontFamily: fontFamily,
         ).width +
         horizontalPadding +
-        (sortable ? sortIconExtra : 0) +
-        (groupable ? groupIconExtra : 0);
+        headerChromeExtra(
+          sortable: sortable,
+          filterable: filterable,
+          groupable: groupable,
+        );
   }
 
   /// Preferred width of [column] before fill / lastFill leftover is applied.
@@ -279,9 +301,11 @@ class PlexDataGridSizer {
     required PlexDataGridColumnSizeMode gridColumnSizeMode,
     PlexDataGridCellStyle? Function(T row)? rowStyle,
     bool groupingEnabled = false,
+    bool showColumnFilters = false,
   }) {
     final PlexDataGridColumnSizeMode mode =
         column.sizeMode ?? gridColumnSizeMode;
+    final bool filterable = showColumnFilters && column.filterable;
     switch (mode) {
       case PlexDataGridColumnSizeMode.fixed:
         return _clampWidth(
@@ -293,12 +317,17 @@ class PlexDataGridSizer {
       case PlexDataGridColumnSizeMode.lastFill:
         return column.minWidth ??
             defaultMinWidth +
-                (groupingEnabled && column.groupable ? groupIconExtra : 0);
+                headerChromeExtra(
+                  sortable: column.sortable,
+                  filterable: filterable,
+                  groupable: groupingEnabled && column.groupable,
+                );
       case PlexDataGridColumnSizeMode.header:
         return _clampWidth(
           measureHeaderWidth(
             column.title,
             sortable: column.sortable,
+            filterable: filterable,
             groupable: groupingEnabled && column.groupable,
           ),
           column,
@@ -316,6 +345,7 @@ class PlexDataGridSizer {
             measureHeaderWidth(
               column.title,
               sortable: column.sortable,
+              filterable: filterable,
               groupable: groupingEnabled && column.groupable,
             ),
             _maxCellWidth(column, pageRows, rowStyle),
@@ -339,6 +369,7 @@ class PlexDataGridSizer {
     required double viewportWidth,
     bool selectable = false,
     bool groupingEnabled = false,
+    bool showColumnFilters = false,
     PlexDataGridCellStyle? Function(T row)? rowStyle,
   }) {
     final List<double> colWidths = <double>[
@@ -349,6 +380,7 @@ class PlexDataGridSizer {
           gridColumnSizeMode: gridColumnSizeMode,
           rowStyle: rowStyle,
           groupingEnabled: groupingEnabled,
+          showColumnFilters: showColumnFilters,
         ),
     ];
     final List<double> maxes = <double>[
@@ -431,7 +463,7 @@ class PlexDataGridSizer {
           numeric: column.numeric,
           fontSize: merged?.fontSize,
           fontWeight: merged?.fontWeight,
-        ),
+        ).ceilToDouble(),
       );
     }
     return anyAuto ? height : minH;
@@ -445,6 +477,8 @@ class PlexDataGridSizer {
     required PlexDensity density,
     required PlexDataGridRowSizeMode headerRowSizeMode,
     bool selectable = false,
+    bool groupingEnabled = false,
+    bool showColumnFilters = false,
   }) {
     final double minH = densityHeaderHeight(density);
     if (headerRowSizeMode != PlexDataGridRowSizeMode.auto) return minH;
@@ -452,9 +486,11 @@ class PlexDataGridSizer {
     int widthIndex = selectable ? 1 : 0;
     for (final PlexDataGridColumn<T> column in columns) {
       final double colW = columnWidths[widthIndex++];
-      final double extra =
-          (column.sortable ? sortIconExtra : 0) +
-          (column.groupable ? groupIconExtra : 0);
+      final double extra = headerChromeExtra(
+        sortable: column.sortable,
+        filterable: showColumnFilters && column.filterable,
+        groupable: groupingEnabled && column.groupable,
+      );
       final double maxW = math.max(0.0, colW - horizontalPadding - extra);
       height = math.max(
         height,
@@ -464,7 +500,7 @@ class PlexDataGridSizer {
           fontWeight: FontWeight.w700,
           letterSpacing: 0.05 * PlexFontSize.small,
           maxWidth: maxW,
-        ).height,
+        ).height.ceilToDouble(),
       );
     }
     return height;
@@ -583,6 +619,7 @@ class PlexDataGridSizer {
       tabular,
       maxWidth,
       family,
+      textScaler,
     );
     final Size? cached = _cache[key];
     if (cached != null) return cached;
@@ -600,6 +637,7 @@ class PlexDataGridSizer {
         ),
       ),
       textDirection: TextDirection.ltr,
+      textScaler: textScaler,
     );
     painter.layout(maxWidth: maxWidth);
     final Size size = Size(painter.width, painter.height);
@@ -618,17 +656,43 @@ enum PlexDataGridFilterMatch {
   lessThan,
 }
 
+/// How two text conditions on the same column combine.
+enum PlexDataGridFilterCombinator { and, or }
+
 /// Active filter for one [PlexDataGrid] column.
+///
+/// Text conditions and distinct [selectedValues] can both be set. A row must
+/// pass the text conditions and, when [filterByValues] is true, be in
+/// [selectedValues].
 class PlexDataGridColumnFilter {
   const PlexDataGridColumnFilter({
     required this.columnId,
-    required this.query,
+    this.query = '',
     this.match = PlexDataGridFilterMatch.contains,
+    this.secondQuery = '',
+    this.secondMatch = PlexDataGridFilterMatch.contains,
+    this.combinator = PlexDataGridFilterCombinator.or,
+    this.filterByValues = false,
+    this.selectedValues = const <String>{},
   });
 
   final String columnId;
   final String query;
   final PlexDataGridFilterMatch match;
+  final String secondQuery;
+  final PlexDataGridFilterMatch secondMatch;
+  final PlexDataGridFilterCombinator combinator;
+
+  /// When true, keep only rows whose display value is in [selectedValues].
+  final bool filterByValues;
+
+  /// Display strings (`value?.toString() ?? ''`) kept when [filterByValues] is true.
+  final Set<String> selectedValues;
+
+  bool get hasTextFilter =>
+      query.trim().isNotEmpty || secondQuery.trim().isNotEmpty;
+
+  bool get isActive => hasTextFilter || filterByValues;
 }
 
 /// One group produced by [PlexDataGridEngine.group] / [PlexDataGridEngine.groupBy].
@@ -767,6 +831,9 @@ class PlexDataGridEngine {
     }).toList();
   }
 
+  /// Display text used by value filters and the distinct-value list.
+  static String displayValue(Object? raw) => raw?.toString() ?? '';
+
   static List<T> filter<T>(
     List<T> rows,
     List<PlexDataGridColumn<T>> columns,
@@ -775,7 +842,6 @@ class PlexDataGridEngine {
     if (filters.isEmpty) return List<T>.from(rows);
     return rows.where((T row) {
       for (final PlexDataGridColumnFilter filter in filters.values) {
-        if (filter.query.trim().isEmpty) continue;
         final int columnIndex = columns.indexWhere(
           (PlexDataGridColumn<T> c) => c.id == filter.columnId,
         );
@@ -783,13 +849,73 @@ class PlexDataGridEngine {
         final PlexDataGridColumn<T> column = columns[columnIndex];
         if (!column.filterable) continue;
         final Object? raw = column.value(row);
-        final String text = (raw?.toString() ?? '').toLowerCase();
-        final String needle = filter.query.trim().toLowerCase();
-        final bool matches = _matchesFilter(filter.match, raw, text, needle);
-        if (!matches) return false;
+        if (!_matchesColumnFilter(filter, raw)) return false;
       }
       return true;
     }).toList();
+  }
+
+  static bool _matchesColumnFilter(
+    PlexDataGridColumnFilter filter,
+    Object? raw,
+  ) {
+    if (filter.hasTextFilter && !_matchesTextFilter(filter, raw)) {
+      return false;
+    }
+    if (filter.filterByValues &&
+        !filter.selectedValues.contains(displayValue(raw))) {
+      return false;
+    }
+    return true;
+  }
+
+  static bool _matchesTextFilter(PlexDataGridColumnFilter filter, Object? raw) {
+    final String text = displayValue(raw).toLowerCase();
+    final bool hasFirst = filter.query.trim().isNotEmpty;
+    final bool hasSecond = filter.secondQuery.trim().isNotEmpty;
+    final bool first = !hasFirst
+        ? true
+        : _matchesFilter(
+            filter.match,
+            raw,
+            text,
+            filter.query.trim().toLowerCase(),
+          );
+    final bool second = !hasSecond
+        ? true
+        : _matchesFilter(
+            filter.secondMatch,
+            raw,
+            text,
+            filter.secondQuery.trim().toLowerCase(),
+          );
+    if (hasFirst && hasSecond) {
+      return filter.combinator == PlexDataGridFilterCombinator.and
+          ? first && second
+          : first || second;
+    }
+    return first && second;
+  }
+
+  /// Unique display values for [column] in [rows], sorted with [compareValues].
+  /// Empty / null cells sort last.
+  static List<String> distinctValues<T>(
+    List<T> rows,
+    PlexDataGridColumn<T> column,
+  ) {
+    final Map<String, Object?> firstRaw = <String, Object?>{};
+    for (final T row in rows) {
+      final Object? raw = column.value(row);
+      firstRaw.putIfAbsent(displayValue(raw), () => raw);
+    }
+    final List<String> values = firstRaw.keys.toList();
+    values.sort((String a, String b) {
+      if (a.isEmpty && b.isEmpty) return 0;
+      if (a.isEmpty) return 1;
+      if (b.isEmpty) return -1;
+      return compareValues(firstRaw[a], firstRaw[b]);
+    });
+    return values;
   }
 
   static List<T> sort<T>(
@@ -1122,8 +1248,9 @@ class PlexDataGrid<T> extends StatefulWidget {
   /// Toolbar PDF button. Default `true`.
   final bool enablePdfExport;
 
-  /// Shows a filter row under the header (contains / equals per [PlexDataGridColumn.filterable] column).
-  /// Default `true`. Set `false` to hide column search.
+  /// Shows a filter button on each [PlexDataGridColumn.filterable] header.
+  /// The popup combines text conditions and distinct-value search.
+  /// Default `true`. Set `false` to hide column filters.
   final bool showColumnFilters;
 
   /// Shows a group-by control in the toolbar. Default `true`. Users can
@@ -1215,16 +1342,10 @@ class PlexDataGrid<T> extends StatefulWidget {
 }
 
 class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
-  static const double _filterRowHeight = 36;
-
   final TextEditingController _searchController = TextEditingController();
-  final Map<String, TextEditingController> _filterControllers =
-      <String, TextEditingController>{};
   final Set<Object> _selectedIds = <Object>{};
   final Map<String, PlexDataGridColumnFilter> _columnFilters =
       <String, PlexDataGridColumnFilter>{};
-  final Map<String, PlexDataGridFilterMatch> _filterMatch =
-      <String, PlexDataGridFilterMatch>{};
   final Map<String, bool> _groupExpanded = <String, bool>{};
 
   String _search = '';
@@ -1295,9 +1416,6 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
     _frozenVertical.dispose();
     _scrollVertical.dispose();
     _horizontal.dispose();
-    for (final TextEditingController controller in _filterControllers.values) {
-      controller.dispose();
-    }
     super.dispose();
   }
 
@@ -1313,6 +1431,43 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
       PlexDensity.comfortable => 40,
       PlexDensity.standard => 44,
     };
+  }
+
+  double _resolveAutoRowHeight({
+    required BuildContext context,
+    required PlexDataGridSizer sizer,
+    required T row,
+    required List<double> widths,
+    required PlexDensity density,
+  }) {
+    double height = sizer.resolveRowHeight(
+      row: row,
+      columns: widget.columns,
+      columnWidths: widths,
+      density: density,
+      gridRowSizeMode: widget.rowSizeMode,
+      rowStyle: widget.rowStyle,
+      selectable: _selectable,
+    );
+    int widthIndex = _selectable ? 1 : 0;
+    for (final PlexDataGridColumn<T> column in widget.columns) {
+      final double colW = widths[widthIndex++];
+      if ((column.rowSizeMode ?? widget.rowSizeMode) !=
+          PlexDataGridRowSizeMode.auto) {
+        continue;
+      }
+      final Widget? custom = column.cell?.call(context, row);
+      if (custom == null) continue;
+      final double? measured = _measureCustomCellHeight(
+        context: context,
+        maxWidth: colW,
+        child: custom,
+      );
+      if (measured != null) {
+        height = math.max(height, measured.ceilToDouble());
+      }
+    }
+    return height;
   }
 
   bool get _selectable =>
@@ -1415,90 +1570,73 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
     );
   }
 
-  bool get _showFilterRow =>
-      widget.showColumnFilters &&
-      widget.columns.any((PlexDataGridColumn<T> c) => c.filterable);
-
-  TextEditingController _filterControllerFor(String columnId) {
-    return _filterControllers.putIfAbsent(
-      columnId,
-      () => TextEditingController(text: _columnFilters[columnId]?.query ?? ''),
+  List<String> _distinctValuesFor(PlexDataGridColumn<T> column) {
+    final List<T> searched = PlexDataGridEngine.search(
+      _workingRows,
+      widget.columns,
+      _search,
+    );
+    final Map<String, PlexDataGridColumnFilter> others =
+        Map<String, PlexDataGridColumnFilter>.from(_columnFilters)
+          ..remove(column.id);
+    return PlexDataGridEngine.distinctValues(
+      PlexDataGridEngine.filter(searched, widget.columns, others),
+      column,
     );
   }
 
-  PlexDataGridFilterMatch _matchFor(String columnId) {
-    return _filterMatch[columnId] ?? PlexDataGridFilterMatch.contains;
-  }
-
-  void _onColumnFilterChanged(String columnId, String query) {
+  void _setColumnFilter(String columnId, PlexDataGridColumnFilter? filter) {
     setState(() {
-      if (query.trim().isEmpty) {
+      if (filter == null || !filter.isActive) {
         _columnFilters.remove(columnId);
       } else {
-        _columnFilters[columnId] = PlexDataGridColumnFilter(
-          columnId: columnId,
-          query: query,
-          match: _matchFor(columnId),
-        );
+        _columnFilters[columnId] = filter;
       }
       _pageIndex = 0;
     });
   }
 
-  static const List<PlexDataGridFilterMatch> _matchCycle =
-      <PlexDataGridFilterMatch>[
-        PlexDataGridFilterMatch.contains,
-        PlexDataGridFilterMatch.equals,
-        PlexDataGridFilterMatch.startsWith,
-        PlexDataGridFilterMatch.greaterThan,
-        PlexDataGridFilterMatch.lessThan,
-      ];
-
-  String _matchLabel(PlexDataGridFilterMatch match) {
-    switch (match) {
-      case PlexDataGridFilterMatch.equals:
-        return 'Equals';
-      case PlexDataGridFilterMatch.startsWith:
-        return 'Starts with';
-      case PlexDataGridFilterMatch.greaterThan:
-        return 'Greater than';
-      case PlexDataGridFilterMatch.lessThan:
-        return 'Less than';
-      case PlexDataGridFilterMatch.contains:
-        return 'Contains';
-    }
-  }
-
-  String _matchTooltip(PlexDataGridFilterMatch match) {
-    return 'Match: ${_matchLabel(match).toLowerCase()}';
-  }
-
-  IconData _matchIcon(PlexDataGridFilterMatch match) {
-    switch (match) {
-      case PlexDataGridFilterMatch.equals:
-        return Icons.drag_handle;
-      case PlexDataGridFilterMatch.startsWith:
-        return Icons.short_text;
-      case PlexDataGridFilterMatch.greaterThan:
-        return Icons.chevron_right;
-      case PlexDataGridFilterMatch.lessThan:
-        return Icons.chevron_left;
-      case PlexDataGridFilterMatch.contains:
-        return Icons.filter_alt;
-    }
-  }
-
-  void _setFilterMatch(String columnId, PlexDataGridFilterMatch match) {
+  void _setColumnSort(
+    PlexDataGridColumn<T> column,
+    PlexDataGridSortDirection direction,
+  ) {
+    if (!column.sortable) return;
     setState(() {
-      _filterMatch[columnId] = match;
-      final PlexDataGridColumnFilter? existing = _columnFilters[columnId];
-      if (existing != null) {
-        _columnFilters[columnId] = PlexDataGridColumnFilter(
-          columnId: columnId,
-          query: existing.query,
-          match: match,
+      _sort = PlexDataGridSort(columnId: column.id, direction: direction);
+      _pageIndex = 0;
+    });
+    widget.onSort?.call(_sort);
+  }
+
+  Future<void> _openColumnFilter(PlexDataGridColumn<T> column) async {
+    final PlexDataGridColumnFilter? snapshot = _columnFilters[column.id];
+    final PlexDataGridSort? sortSnapshot = _sort;
+    final List<String> distinct = _distinctValuesFor(column);
+    final bool? applied = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return _PlexDataGridColumnFilterPopup<T>(
+          column: column,
+          initialFilter: snapshot,
+          distinctValues: distinct,
+          onLiveFilter: (PlexDataGridColumnFilter? filter) {
+            _setColumnFilter(column.id, filter);
+          },
+          onSort: (PlexDataGridSortDirection direction) {
+            _setColumnSort(column, direction);
+          },
         );
+      },
+    );
+    if (!mounted) return;
+    if (applied == true) return;
+    setState(() {
+      if (snapshot == null) {
+        _columnFilters.remove(column.id);
+      } else {
+        _columnFilters[column.id] = snapshot;
       }
+      _sort = sortSnapshot;
       _pageIndex = 0;
     });
   }
@@ -1765,6 +1903,7 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
     final int pageCount = _pageCount(total);
     final PlexDataGridSizer sizer = PlexDataGridSizer(
       fontFamily: theme.fontFamily,
+      textScaler: MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling,
     );
 
     return LayoutBuilder(
@@ -1782,6 +1921,7 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
                     viewportWidth: 0,
                     selectable: _selectable,
                     groupingEnabled: widget.enableGrouping,
+                    showColumnFilters: widget.showColumnFilters,
                     rowStyle: widget.rowStyle,
                   )
                   .fold<double>(0, (double s, double w) => s + w);
@@ -2225,6 +2365,7 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
           viewportWidth: viewport,
           selectable: _selectable,
           groupingEnabled: widget.enableGrouping,
+          showColumnFilters: widget.showColumnFilters,
           rowStyle: widget.rowStyle,
         );
         final double minWidth = widths.fold<double>(
@@ -2241,14 +2382,12 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
                 for (final PlexDataGridLine<T> line in pageLines)
                   line.row == null
                       ? sizer.densityRowHeight(density)
-                      : sizer.resolveRowHeight(
+                      : _resolveAutoRowHeight(
+                          context: context,
+                          sizer: sizer,
                           row: line.row as T,
-                          columns: widget.columns,
-                          columnWidths: widths,
+                          widths: widths,
                           density: density,
-                          gridRowSizeMode: widget.rowSizeMode,
-                          rowStyle: widget.rowStyle,
-                          selectable: _selectable,
                         ),
               ];
         final double headerHeight = sizer.resolveHeaderHeight(
@@ -2257,6 +2396,8 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
           density: density,
           headerRowSizeMode: widget.headerRowSizeMode,
           selectable: _selectable,
+          groupingEnabled: widget.enableGrouping,
+          showColumnFilters: widget.showColumnFilters,
         );
         final int frozen = widget.frozenColumnCount.clamp(
           0,
@@ -2504,6 +2645,7 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
     final bool wrapHeader =
         widget.headerRowSizeMode == PlexDataGridRowSizeMode.auto;
     final Widget headerRow = SizedBox(
+      key: const Key('plex-data-grid-header'),
       height: headerHeight,
       child: Row(
         children: [
@@ -2554,6 +2696,10 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
                     ? () => _toggleGroupColumn(column.id)
                     : null,
                 wrap: wrapHeader,
+                filtered: _columnFilters[column.id]?.isActive ?? false,
+                onFilter: widget.showColumnFilters && column.filterable
+                    ? () => _openColumnFilter(column)
+                    : null,
               ),
             ),
         ],
@@ -2565,133 +2711,7 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
         color: colors.surfaceSunken,
         border: Border(bottom: BorderSide(color: colors.borderDefault)),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          headerRow,
-          if (_showFilterRow)
-            _buildFilterRow(
-              theme,
-              colors,
-              selectable,
-              widths,
-              columns: headerColumns,
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFilterRow(
-    PlexThemeData theme,
-    PlexColorTokens colors,
-    bool selectable,
-    List<double> widths, {
-    List<PlexDataGridColumn<T>>? columns,
-  }) {
-    final List<PlexDataGridColumn<T>> filterColumns = columns ?? widget.columns;
-    int widthIndex = 0;
-    return SizedBox(
-      height: _filterRowHeight,
-      child: Row(
-        children: [
-          if (selectable) SizedBox(width: widths[widthIndex++]),
-          for (final PlexDataGridColumn<T> column in filterColumns)
-            SizedBox(
-              width: widths[widthIndex++],
-              child: column.filterable
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 3,
-                      ),
-                      child: TextField(
-                        key: Key('plex-data-grid-column-filter-${column.id}'),
-                        controller: _filterControllerFor(column.id),
-                        onChanged: (String value) =>
-                            _onColumnFilterChanged(column.id, value),
-                        style: TextStyle(
-                          fontFamily: theme.fontFamily,
-                          fontSize: PlexFontSize.caption,
-                          color: colors.textPrimary,
-                        ),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          hintText: 'Filter',
-                          hintStyle: TextStyle(color: colors.textMuted),
-                          suffixIcon: PopupMenuButton<PlexDataGridFilterMatch>(
-                            key: Key(
-                              'plex-data-grid-column-filter-match-${column.id}',
-                            ),
-                            tooltip: _matchTooltip(_matchFor(column.id)),
-                            padding: EdgeInsets.zero,
-                            iconSize: 14,
-                            icon: Icon(
-                              _matchIcon(_matchFor(column.id)),
-                              size: 14,
-                            ),
-                            onSelected: (PlexDataGridFilterMatch match) =>
-                                _setFilterMatch(column.id, match),
-                            itemBuilder: (BuildContext context) {
-                              final PlexDataGridFilterMatch current = _matchFor(
-                                column.id,
-                              );
-                              return <PopupMenuEntry<PlexDataGridFilterMatch>>[
-                                for (final PlexDataGridFilterMatch match
-                                    in _matchCycle)
-                                  PopupMenuItem<PlexDataGridFilterMatch>(
-                                    key: Key(
-                                      'plex-data-grid-column-filter-match-${column.id}-${match.name}',
-                                    ),
-                                    value: match,
-                                    child: Row(
-                                      children: <Widget>[
-                                        Icon(_matchIcon(match), size: 16),
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                          child: Text(_matchLabel(match)),
-                                        ),
-                                        if (match == current)
-                                          Icon(
-                                            Icons.check,
-                                            size: 16,
-                                            color: colors.brandPrimary,
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                              ];
-                            },
-                          ),
-                          suffixIconConstraints: const BoxConstraints(
-                            minWidth: 28,
-                            minHeight: 28,
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 6,
-                          ),
-                          filled: true,
-                          fillColor: colors.surfaceCard,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(PlexRadius.sm),
-                            borderSide: BorderSide(color: colors.borderDefault),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(PlexRadius.sm),
-                            borderSide: BorderSide(color: colors.borderDefault),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(PlexRadius.sm),
-                            borderSide: BorderSide(color: colors.borderFocus),
-                          ),
-                        ),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-        ],
-      ),
+      child: headerRow,
     );
   }
 
@@ -3298,6 +3318,8 @@ class _HeaderCell extends StatelessWidget {
     this.grouped = false,
     this.onToggleGroup,
     this.wrap = false,
+    this.filtered = false,
+    this.onFilter,
   });
 
   final PlexThemeData theme;
@@ -3312,6 +3334,8 @@ class _HeaderCell extends StatelessWidget {
   final bool grouped;
   final VoidCallback? onToggleGroup;
   final bool wrap;
+  final bool filtered;
+  final VoidCallback? onFilter;
 
   @override
   Widget build(BuildContext context) {
@@ -3344,6 +3368,24 @@ class _HeaderCell extends StatelessWidget {
                   : Icons.arrow_upward,
               size: 12,
               color: textColor,
+            ),
+          ],
+          if (onFilter != null) ...[
+            const SizedBox(width: 2),
+            IconButton(
+              key: Key('plex-data-grid-column-filter-$columnId'),
+              tooltip: filtered
+                  ? 'Filter $columnTitle (active)'
+                  : 'Filter $columnTitle',
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+              icon: Icon(
+                filtered ? Icons.filter_alt : Icons.filter_alt_outlined,
+                size: 14,
+                color: filtered ? colors.textBrand : colors.textMuted,
+              ),
+              onPressed: onFilter,
             ),
           ],
           if (onToggleGroup != null) ...[
@@ -3383,4 +3425,582 @@ class _HeaderCell extends StatelessWidget {
       ),
     );
   }
+}
+
+String _plexDataGridValueFilterLabel(String value) {
+  return value.isEmpty ? '(Blanks)' : value;
+}
+
+String _plexDataGridMatchLabel(PlexDataGridFilterMatch match) {
+  switch (match) {
+    case PlexDataGridFilterMatch.equals:
+      return 'Equals';
+    case PlexDataGridFilterMatch.startsWith:
+      return 'Starts with';
+    case PlexDataGridFilterMatch.greaterThan:
+      return 'Greater than';
+    case PlexDataGridFilterMatch.lessThan:
+      return 'Less than';
+    case PlexDataGridFilterMatch.contains:
+      return 'Contains';
+  }
+}
+
+const List<PlexDataGridFilterMatch> _plexDataGridMatchOptions =
+    <PlexDataGridFilterMatch>[
+      PlexDataGridFilterMatch.contains,
+      PlexDataGridFilterMatch.equals,
+      PlexDataGridFilterMatch.startsWith,
+      PlexDataGridFilterMatch.greaterThan,
+      PlexDataGridFilterMatch.lessThan,
+    ];
+
+/// Syncfusion-style column filter popup: sort, clear, text filters, and values.
+class _PlexDataGridColumnFilterPopup<T> extends StatefulWidget {
+  const _PlexDataGridColumnFilterPopup({
+    required this.column,
+    required this.initialFilter,
+    required this.distinctValues,
+    required this.onLiveFilter,
+    required this.onSort,
+  });
+
+  final PlexDataGridColumn<T> column;
+  final PlexDataGridColumnFilter? initialFilter;
+  final List<String> distinctValues;
+  final ValueChanged<PlexDataGridColumnFilter?> onLiveFilter;
+  final ValueChanged<PlexDataGridSortDirection> onSort;
+
+  @override
+  State<_PlexDataGridColumnFilterPopup<T>> createState() =>
+      _PlexDataGridColumnFilterPopupState<T>();
+}
+
+class _PlexDataGridColumnFilterPopupState<T>
+    extends State<_PlexDataGridColumnFilterPopup<T>> {
+  late final TextEditingController _searchController;
+  late final TextEditingController _queryController;
+  late final TextEditingController _secondQueryController;
+
+  late PlexDataGridFilterMatch _match;
+  late PlexDataGridFilterMatch _secondMatch;
+  late PlexDataGridFilterCombinator _combinator;
+  late Set<String> _selected;
+  late bool _textFiltersExpanded;
+  String _valueQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    final PlexDataGridColumnFilter? initial = widget.initialFilter;
+    _searchController = TextEditingController();
+    _queryController = TextEditingController(text: initial?.query ?? '');
+    _secondQueryController = TextEditingController(
+      text: initial?.secondQuery ?? '',
+    );
+    _match = initial?.match ?? PlexDataGridFilterMatch.contains;
+    _secondMatch = initial?.secondMatch ?? PlexDataGridFilterMatch.contains;
+    _combinator = initial?.combinator ?? PlexDataGridFilterCombinator.or;
+    _selected = initial?.filterByValues == true
+        ? Set<String>.from(initial!.selectedValues)
+        : widget.distinctValues.toSet();
+    _textFiltersExpanded = initial?.hasTextFilter ?? false;
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _queryController.dispose();
+    _secondQueryController.dispose();
+    super.dispose();
+  }
+
+  List<String> get _visibleValues {
+    final String needle = _valueQuery.trim().toLowerCase();
+    if (needle.isEmpty) return widget.distinctValues;
+    return widget.distinctValues.where((String value) {
+      return _plexDataGridValueFilterLabel(value)
+          .toLowerCase()
+          .contains(needle);
+    }).toList();
+  }
+
+  bool get _allVisibleSelected {
+    final List<String> visible = _visibleValues;
+    return visible.isNotEmpty && visible.every(_selected.contains);
+  }
+
+  bool get _valuesActive {
+    if (_valueQuery.trim().isNotEmpty) return true;
+    if (_selected.length != widget.distinctValues.length) return true;
+    return !widget.distinctValues.every(_selected.contains);
+  }
+
+  PlexDataGridColumnFilter _draftFilter({required bool includeTextDraft}) {
+    return PlexDataGridColumnFilter(
+      columnId: widget.column.id,
+      query: includeTextDraft
+          ? _queryController.text
+          : (widget.initialFilter?.query ?? ''),
+      match: includeTextDraft
+          ? _match
+          : (widget.initialFilter?.match ?? PlexDataGridFilterMatch.contains),
+      secondQuery: includeTextDraft
+          ? _secondQueryController.text
+          : (widget.initialFilter?.secondQuery ?? ''),
+      secondMatch: includeTextDraft
+          ? _secondMatch
+          : (widget.initialFilter?.secondMatch ??
+                PlexDataGridFilterMatch.contains),
+      combinator: includeTextDraft
+          ? _combinator
+          : (widget.initialFilter?.combinator ??
+                PlexDataGridFilterCombinator.or),
+      filterByValues: _valuesActive,
+      selectedValues: Set<String>.from(_selected),
+    );
+  }
+
+  void _emitLiveValues() {
+    widget.onLiveFilter(_draftFilter(includeTextDraft: false));
+  }
+
+  void _onValueSearchChanged(String value) {
+    setState(() {
+      _valueQuery = value;
+      _selected = _visibleValues.toSet();
+    });
+    _emitLiveValues();
+  }
+
+  void _toggleValue(String value) {
+    setState(() {
+      if (!_selected.add(value)) {
+        _selected.remove(value);
+      }
+    });
+    _emitLiveValues();
+  }
+
+  void _toggleSelectAllVisible() {
+    setState(() {
+      if (_allVisibleSelected) {
+        _selected.removeAll(_visibleValues);
+      } else {
+        _selected.addAll(_visibleValues);
+      }
+    });
+    _emitLiveValues();
+  }
+
+  void _clearFilter() {
+    setState(() {
+      _searchController.clear();
+      _queryController.clear();
+      _secondQueryController.clear();
+      _valueQuery = '';
+      _match = PlexDataGridFilterMatch.contains;
+      _secondMatch = PlexDataGridFilterMatch.contains;
+      _combinator = PlexDataGridFilterCombinator.or;
+      _selected = widget.distinctValues.toSet();
+      _textFiltersExpanded = false;
+    });
+    widget.onLiveFilter(null);
+  }
+
+  void _applyAndClose() {
+    widget.onLiveFilter(_draftFilter(includeTextDraft: true));
+    Navigator.of(context).pop(true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final PlexThemeData theme = PlexThemeData.of(context);
+    final PlexColorTokens colors = theme.colors;
+    final String columnId = widget.column.id;
+    final bool filtered =
+        (widget.initialFilter?.isActive ?? false) || _valuesActive;
+    return Dialog(
+      key: Key('plex-data-grid-column-filter-popup-$columnId'),
+      backgroundColor: colors.surfaceCard,
+      child: SizedBox(
+        width: 280,
+        height: 480,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      if (widget.column.sortable) ...<Widget>[
+                        _menuTile(
+                          key: Key(
+                            'plex-data-grid-column-filter-sort-asc-$columnId',
+                          ),
+                          icon: Icons.arrow_upward,
+                          label: 'Sort A to Z',
+                          colors: colors,
+                          theme: theme,
+                          onTap: () => widget.onSort(
+                            PlexDataGridSortDirection.ascending,
+                          ),
+                        ),
+                        _menuTile(
+                          key: Key(
+                            'plex-data-grid-column-filter-sort-desc-$columnId',
+                          ),
+                          icon: Icons.arrow_downward,
+                          label: 'Sort Z to A',
+                          colors: colors,
+                          theme: theme,
+                          onTap: () => widget.onSort(
+                            PlexDataGridSortDirection.descending,
+                          ),
+                        ),
+                        Divider(height: 12, color: colors.borderDefault),
+                      ],
+                      _menuTile(
+                        key: Key(
+                          'plex-data-grid-column-filter-clear-$columnId',
+                        ),
+                        icon: Icons.filter_alt_off,
+                        label: 'Clear Filter From "${widget.column.title}"',
+                        colors: colors,
+                        theme: theme,
+                        enabled: filtered || _queryController.text.isNotEmpty,
+                        onTap: _clearFilter,
+                      ),
+                      _menuTile(
+                        key: Key('plex-data-grid-column-filter-text-$columnId'),
+                        icon: Icons.filter_alt,
+                        label: 'Text Filters',
+                        colors: colors,
+                        theme: theme,
+                        trailing: Icon(
+                          _textFiltersExpanded
+                              ? Icons.expand_more
+                              : Icons.chevron_right,
+                          size: 18,
+                          color: colors.textMuted,
+                        ),
+                        onTap: () => setState(
+                          () => _textFiltersExpanded = !_textFiltersExpanded,
+                        ),
+                      ),
+                      if (_textFiltersExpanded)
+                        _buildTextFilters(theme, colors),
+                      const SizedBox(height: 8),
+                      TextField(
+                        key: Key(
+                          'plex-data-grid-column-filter-search-$columnId',
+                        ),
+                        controller: _searchController,
+                        onChanged: _onValueSearchChanged,
+                        style: TextStyle(
+                          fontFamily: theme.fontFamily,
+                          fontSize: PlexFontSize.caption,
+                          color: colors.textPrimary,
+                        ),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          hintText: 'Search',
+                          hintStyle: TextStyle(color: colors.textMuted),
+                          suffixIcon: Icon(
+                            Icons.search,
+                            size: 16,
+                            color: colors.textMuted,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 8,
+                          ),
+                        ),
+                      ),
+                      CheckboxListTile(
+                        key: Key(
+                          'plex-data-grid-column-filter-select-all-$columnId',
+                        ),
+                        dense: true,
+                        visualDensity: VisualDensity.compact,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        value: _allVisibleSelected,
+                        title: Text(
+                          'Select All',
+                          style: TextStyle(
+                            fontFamily: theme.fontFamily,
+                            fontSize: PlexFontSize.caption,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                        onChanged: (_) => _toggleSelectAllVisible(),
+                      ),
+                      for (final String value in _visibleValues)
+                        CheckboxListTile(
+                          key: Key(
+                            'plex-data-grid-column-filter-value-$columnId-${value.isEmpty ? '__blank__' : value}',
+                          ),
+                          dense: true,
+                          visualDensity: VisualDensity.compact,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          value: _selected.contains(value),
+                          title: Text(
+                            _plexDataGridValueFilterLabel(value),
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: theme.fontFamily,
+                              fontSize: PlexFontSize.caption,
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                          onChanged: (_) => _toggleValue(value),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: FilledButton(
+                      key: Key('plex-data-grid-column-filter-ok-$columnId'),
+                      onPressed: _applyAndClose,
+                      child: const Text('OK'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton(
+                      key: Key('plex-data-grid-column-filter-cancel-$columnId'),
+                      onPressed: () => Navigator.of(context).pop(false),
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTextFilters(PlexThemeData theme, PlexColorTokens colors) {
+    final String columnId = widget.column.id;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            'Show rows where:',
+            style: TextStyle(
+              fontFamily: theme.fontFamily,
+              fontSize: PlexFontSize.caption,
+              color: colors.textMuted,
+            ),
+          ),
+          const SizedBox(height: 6),
+          _matchDropdown(
+            key: Key('plex-data-grid-column-filter-match-$columnId'),
+            value: _match,
+            colors: colors,
+            theme: theme,
+            onChanged: (PlexDataGridFilterMatch match) {
+              setState(() => _match = match);
+            },
+          ),
+          const SizedBox(height: 6),
+          TextField(
+            key: Key('plex-data-grid-column-filter-query-$columnId'),
+            controller: _queryController,
+            style: TextStyle(
+              fontFamily: theme.fontFamily,
+              fontSize: PlexFontSize.caption,
+              color: colors.textPrimary,
+            ),
+            decoration: const InputDecoration(isDense: true),
+          ),
+          RadioGroup<PlexDataGridFilterCombinator>(
+            groupValue: _combinator,
+            onChanged: (PlexDataGridFilterCombinator? value) {
+              if (value == null) return;
+              setState(() => _combinator = value);
+            },
+            child: Row(
+              children: <Widget>[
+                Radio<PlexDataGridFilterCombinator>(
+                  key: Key('plex-data-grid-column-filter-and-$columnId'),
+                  value: PlexDataGridFilterCombinator.and,
+                ),
+                const Text('And'),
+                Radio<PlexDataGridFilterCombinator>(
+                  key: Key('plex-data-grid-column-filter-or-$columnId'),
+                  value: PlexDataGridFilterCombinator.or,
+                ),
+                const Text('Or'),
+              ],
+            ),
+          ),
+          _matchDropdown(
+            key: Key('plex-data-grid-column-filter-match2-$columnId'),
+            value: _secondMatch,
+            colors: colors,
+            theme: theme,
+            onChanged: (PlexDataGridFilterMatch match) {
+              setState(() => _secondMatch = match);
+            },
+          ),
+          const SizedBox(height: 6),
+          TextField(
+            key: Key('plex-data-grid-column-filter-query2-$columnId'),
+            controller: _secondQueryController,
+            style: TextStyle(
+              fontFamily: theme.fontFamily,
+              fontSize: PlexFontSize.caption,
+              color: colors.textPrimary,
+            ),
+            decoration: const InputDecoration(isDense: true),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _matchDropdown({
+    required Key key,
+    required PlexDataGridFilterMatch value,
+    required PlexColorTokens colors,
+    required PlexThemeData theme,
+    required ValueChanged<PlexDataGridFilterMatch> onChanged,
+  }) {
+    return DropdownButtonFormField<PlexDataGridFilterMatch>(
+      key: key,
+      initialValue: value,
+      isDense: true,
+      items: <DropdownMenuItem<PlexDataGridFilterMatch>>[
+        for (final PlexDataGridFilterMatch match in _plexDataGridMatchOptions)
+          DropdownMenuItem<PlexDataGridFilterMatch>(
+            value: match,
+            child: Text(
+              _plexDataGridMatchLabel(match),
+              style: TextStyle(
+                fontFamily: theme.fontFamily,
+                fontSize: PlexFontSize.caption,
+                color: colors.textPrimary,
+              ),
+            ),
+          ),
+      ],
+      onChanged: (PlexDataGridFilterMatch? match) {
+        if (match == null) return;
+        onChanged(match);
+      },
+    );
+  }
+
+  Widget _menuTile({
+    required Key key,
+    required IconData icon,
+    required String label,
+    required PlexColorTokens colors,
+    required PlexThemeData theme,
+    required VoidCallback onTap,
+    Widget? trailing,
+    bool enabled = true,
+  }) {
+    return ListTile(
+      key: key,
+      dense: true,
+      enabled: enabled,
+      visualDensity: VisualDensity.compact,
+      leading: Icon(icon, size: 18, color: colors.textMuted),
+      title: Text(
+        label,
+        style: TextStyle(
+          fontFamily: theme.fontFamily,
+          fontSize: PlexFontSize.caption,
+          color: enabled ? colors.textPrimary : colors.textDisabled,
+        ),
+      ),
+      trailing: trailing,
+      onTap: enabled ? onTap : null,
+    );
+  }
+}
+
+double? _measureCustomCellHeight({
+  required BuildContext context,
+  required double maxWidth,
+  required Widget child,
+}) {
+  if (maxWidth <= 0) return 0;
+  final PipelineOwner pipelineOwner = PipelineOwner();
+  final FocusManager focusManager = FocusManager();
+  final BuildOwner buildOwner = BuildOwner(focusManager: focusManager);
+  final _GridMeasureBox root = _GridMeasureBox();
+  pipelineOwner.rootNode = root;
+
+  RenderObjectToWidgetElement<RenderBox>? element;
+  try {
+    final MediaQueryData media =
+        MediaQuery.maybeOf(context) ?? const MediaQueryData();
+    final TextDirection textDirection =
+        Directionality.maybeOf(context) ?? TextDirection.ltr;
+    element = RenderObjectToWidgetAdapter<RenderBox>(
+      container: root,
+      child: InheritedTheme.captureAll(
+        context,
+        MediaQuery(
+          data: media,
+          child: Directionality(
+            textDirection: textDirection,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: PlexDim.small),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    ).attachToRenderTree(buildOwner);
+    buildOwner.buildScope(element);
+    buildOwner.finalizeTree();
+    root.layout(BoxConstraints(maxWidth: maxWidth));
+    return root.size.height;
+  } catch (_) {
+    return null;
+  } finally {
+    if (element != null) {
+      RenderObjectToWidgetAdapter<RenderBox>(container: root)
+          .attachToRenderTree(buildOwner, element);
+      buildOwner.finalizeTree();
+    }
+    pipelineOwner.rootNode = null;
+    pipelineOwner.dispose();
+    focusManager.dispose();
+  }
+}
+
+class _GridMeasureBox extends RenderBox
+    with RenderObjectWithChildMixin<RenderBox> {
+  @override
+  void performLayout() {
+    final RenderBox? child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(
+      BoxConstraints(maxWidth: constraints.maxWidth),
+      parentUsesSize: true,
+    );
+    size = constraints.constrain(child.size);
+  }
+
+  @override
+  void debugAssertDoesMeetConstraints() {}
 }

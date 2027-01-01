@@ -1,3 +1,15 @@
+## 1.0.13
+
+### New
+- Add a `PlexDataGrid` column filter popup with sort, clear, text filters, and searchable distinct values
+
+### Updates
+- Apply `PlexDataGrid` text conditions and selected distinct values together on the same column
+- Select matching distinct values as the column value search text changes and hide the other rows immediately
+- Grow `PlexDataGrid` auto header and row height so wrapped titles, default cells, and custom cells stay fully visible
+- Include filter, sort, and group header chrome in `PlexDataGrid` auto width and wrap measurement
+- Measure `PlexDataGrid` auto text with the ambient text scale
+
 ## 1.0.12
 
 ### New

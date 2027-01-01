@@ -86,7 +86,7 @@ SingleChildScrollView(
 | Field | Default | Notes |
 | --- | --- | --- |
 | `value` | required | `Object? Function(T row)` — sort, search, filter, CSV/Excel/PDF |
-| `cell` | `null` | Custom widget. Does not replace `value` for export |
+| `cell` | `null` | Custom widget. Does not replace `value` for export. Auto row height layout-measures this widget |
 | `cellStyle` | `null` | Styles the default text cell |
 | `sortable` / `searchable` / `filterable` / `groupable` | `true` | |
 | `numeric` | `false` | Right-aligns and uses tabular figures |
@@ -154,7 +154,9 @@ onSearch: (String query) {},
 
 Toolbar search uses `showSearch` (default `true`).
 
-`showColumnFilters` default is **`true`**. Each `filterable` column gets a field. Set `showColumnFilters: false` to hide the filter row. Click the suffix icon to open a menu and pick a match mode. Match modes:
+`showColumnFilters` default is **`true`**. Each `filterable` column gets a filter button on the header. Set `showColumnFilters: false` to hide those buttons. The popup combines sort, text filters, and distinct-value search.
+
+**Text Filters** expand to **Show rows where**. Each condition uses a match mode and a query. Two conditions combine with And / Or. Match modes:
 
 ```dart
 enum PlexDataGridFilterMatch {
@@ -165,6 +167,10 @@ enum PlexDataGridFilterMatch {
   lessThan,
 }
 ```
+
+**Value search** lists that column’s distinct values with Select All. Typing in Search keeps only matching values, selects those matches, and hides every other row immediately. You can then uncheck some of the matching values. Distinct values come from rows that already pass toolbar search and the other column filters. Empty or null cells appear as `(Blanks)`.
+
+Text conditions and selected values apply together on the same column. **OK** keeps the popup choices. **Cancel** restores the filter from when the popup opened. **Clear Filter** removes that column’s filter. Filters on different columns still apply together.
 
 ## Selection and row identity
 
@@ -282,14 +288,14 @@ enum PlexDataGridColumnSizeMode {
 }
 
 enum PlexDataGridRowSizeMode {
-  fixed, // DEFAULT — 34 compact / 44 comfortable
-  auto,  // wrap default text cells; at least density height
+  fixed, // DEFAULT — 34 compact / 40 comfortable / 44 standard
+  auto,  // wrap and grow to the tallest cell; at least density height
 }
 ```
 
 Grid defaults: `columnSizeMode = fixed`, `rowSizeMode = fixed`, `headerRowSizeMode = fixed`.
 
-Auto-fit samples **header + current page only** (after sort/filter/paging), not the full dataset. Custom `cell` widgets are measured via `value.toString()`.
+Auto-fit samples **header + current page only** (after sort/filter/paging), not the full dataset. Header auto width and wrap height include sort, filter, and group buttons. Default text uses `TextPainter` with the ambient text scale. Custom `cell` widgets are layout-measured at the resolved column width. Set `rowSizeMode` and `headerRowSizeMode` to `auto` when titles or cells should wrap instead of ellipsizing.
 
 ```dart
 PlexDataGrid<OrderRow>(

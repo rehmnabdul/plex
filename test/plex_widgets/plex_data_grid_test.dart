@@ -350,6 +350,73 @@ void main() {
     );
     expect(younger.map((_Person p) => p.name), <String>['Alice']);
 
+    expect(
+      PlexDataGridEngine.distinctValues(_people, _deptColumns.last),
+      <String>['Eng', 'HR'],
+    );
+
+    final List<_Person> deptValues = PlexDataGridEngine.filter(
+      _people,
+      _deptColumns,
+      <String, PlexDataGridColumnFilter>{
+        'dept': const PlexDataGridColumnFilter(
+          columnId: 'dept',
+          query: '',
+          filterByValues: true,
+          selectedValues: <String>{'Eng'},
+        ),
+      },
+    );
+    expect(deptValues.map((_Person p) => p.name), <String>['Bob', 'Alice']);
+
+    final List<_Person> searchedThenValued = PlexDataGridEngine.filter(
+      PlexDataGridEngine.search(_people, _deptColumns, 'a'),
+      _deptColumns,
+      <String, PlexDataGridColumnFilter>{
+        'dept': const PlexDataGridColumnFilter(
+          columnId: 'dept',
+          query: '',
+          filterByValues: true,
+          selectedValues: <String>{'Eng'},
+        ),
+      },
+    );
+    expect(searchedThenValued.map((_Person p) => p.name), <String>['Alice']);
+
+    final List<_Person> conditionAndValues = PlexDataGridEngine.filter(
+      _people,
+      _deptColumns,
+      <String, PlexDataGridColumnFilter>{
+        'name': const PlexDataGridColumnFilter(
+          columnId: 'name',
+          query: 'a',
+          match: PlexDataGridFilterMatch.contains,
+        ),
+        'dept': const PlexDataGridColumnFilter(
+          columnId: 'dept',
+          query: '',
+          filterByValues: true,
+          selectedValues: <String>{'HR'},
+        ),
+      },
+    );
+    expect(conditionAndValues.map((_Person p) => p.name), <String>['Carol']);
+
+    final List<_Person> sameColumn = PlexDataGridEngine.filter(
+      _people,
+      _deptColumns,
+      <String, PlexDataGridColumnFilter>{
+        'name': const PlexDataGridColumnFilter(
+          columnId: 'name',
+          query: 'a',
+          match: PlexDataGridFilterMatch.contains,
+          filterByValues: true,
+          selectedValues: <String>{'Alice'},
+        ),
+      },
+    );
+    expect(sameColumn.map((_Person p) => p.name), <String>['Alice']);
+
     final List<_Person> sorted = PlexDataGridEngine.sort(
       List<_Person>.from(_people),
       _columns,
@@ -435,11 +502,22 @@ void main() {
 
   testWidgets('column filter and search apply together', (tester) async {
     await tester.pumpWidget(_wrap(_grid(showColumnFilters: true)));
-    await tester.enterText(
+    await tester.tap(
       find.byKey(const Key('plex-data-grid-column-filter-name')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('plex-data-grid-column-filter-text-name')),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('plex-data-grid-column-filter-query-name')),
       'a',
     );
-    await tester.pump();
+    await tester.tap(
+      find.byKey(const Key('plex-data-grid-column-filter-ok-name')),
+    );
+    await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey<Object>('plex-data-grid-row-1')),
       findsNothing,
@@ -468,32 +546,36 @@ void main() {
     );
   });
 
-  testWidgets('column filter match menu lists modes and selects equals', (
-    tester,
-  ) async {
+  testWidgets('column filter text filters apply equals', (tester) async {
     await tester.pumpWidget(_wrap(_grid(showColumnFilters: true)));
+
+    await tester.tap(
+      find.byKey(const Key('plex-data-grid-column-filter-name')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('plex-data-grid-column-filter-text-name')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Contains'), findsWidgets);
+    expect(find.text('Show rows where:'), findsOneWidget);
 
     await tester.tap(
       find.byKey(const Key('plex-data-grid-column-filter-match-name')),
     );
     await tester.pumpAndSettle();
-
-    expect(find.text('Contains'), findsOneWidget);
-    expect(find.text('Equals'), findsOneWidget);
-    expect(find.text('Starts with'), findsOneWidget);
-    expect(find.text('Greater than'), findsOneWidget);
-    expect(find.text('Less than'), findsOneWidget);
-
-    await tester.tap(
-      find.byKey(const Key('plex-data-grid-column-filter-match-name-equals')),
-    );
+    await tester.tap(find.text('Equals').last);
     await tester.pumpAndSettle();
 
     await tester.enterText(
-      find.byKey(const Key('plex-data-grid-column-filter-name')),
+      find.byKey(const Key('plex-data-grid-column-filter-query-name')),
       'Al',
     );
-    await tester.pump();
+    await tester.tap(
+      find.byKey(const Key('plex-data-grid-column-filter-ok-name')),
+    );
+    await tester.pumpAndSettle();
 
     expect(
       find.byKey(const ValueKey<Object>('plex-data-grid-row-1')),
@@ -508,14 +590,110 @@ void main() {
       findsNothing,
     );
 
-    await tester.enterText(
+    await tester.tap(
       find.byKey(const Key('plex-data-grid-column-filter-name')),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('plex-data-grid-column-filter-query-name')),
       'Alice',
     );
-    await tester.pump();
+    await tester.tap(
+      find.byKey(const Key('plex-data-grid-column-filter-ok-name')),
+    );
+    await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey<Object>('plex-data-grid-row-2')),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('column filter value search selects matching values', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(_grid(showColumnFilters: true, columns: _deptColumns)),
+    );
+
+    await tester.tap(
+      find.byKey(const Key('plex-data-grid-column-filter-dept')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sort A to Z'), findsOneWidget);
+    expect(find.text('Text Filters'), findsOneWidget);
+    expect(find.text('Select All'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('plex-data-grid-column-filter-search-dept')),
+      'En',
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const Key('plex-data-grid-column-filter-value-dept-Eng')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('plex-data-grid-column-filter-value-dept-HR')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-1')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-2')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-3')),
+      findsNothing,
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('plex-data-grid-column-filter-search-dept')),
+      '',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('plex-data-grid-column-filter-ok-dept')),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(const Key('plex-data-grid-column-filter-name')),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('plex-data-grid-column-filter-search-name')),
+      'a',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-1')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-2')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-3')),
+      findsOneWidget,
+    );
+
+    await tester.tap(
+      find.byKey(const Key('plex-data-grid-column-filter-value-name-Carol')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-2')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<Object>('plex-data-grid-row-3')),
+      findsNothing,
     );
   });
 
@@ -1243,6 +1421,235 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('auto header with chrome wraps and grows above density', (
+    tester,
+  ) async {
+    const String longTitle = 'Very Long Header Title For Wrap';
+    await tester.pumpWidget(
+      _wrap(
+        _grid(
+          showSearch: false,
+          showFooter: false,
+          showColumnFilters: true,
+          enableGrouping: true,
+          headerRowSizeMode: PlexDataGridRowSizeMode.auto,
+          columns: <PlexDataGridColumn<_Person>>[
+            PlexDataGridColumn<_Person>(
+              id: 'longHdr',
+              title: longTitle,
+              width: 120,
+              sizeMode: PlexDataGridColumnSizeMode.fixed,
+              value: (_Person row) => row.name,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final double headerHeight = tester
+        .getSize(find.byKey(const Key('plex-data-grid-header')))
+        .height;
+    expect(headerHeight, greaterThan(44));
+    expect(find.text(longTitle.toUpperCase()), findsOneWidget);
+    expect(
+      tester.getSize(find.text(longTitle.toUpperCase())).height,
+      lessThanOrEqualTo(headerHeight),
+    );
+  });
+
+  testWidgets('auto column width grows when filter button is shown', (
+    tester,
+  ) async {
+    Future<double> pumpAutoWidth({required bool showColumnFilters}) async {
+      await tester.pumpWidget(
+        _wrap(
+          _grid(
+            showSearch: false,
+            showFooter: false,
+            showColumnFilters: showColumnFilters,
+            enableGrouping: false,
+            columns: <PlexDataGridColumn<_Person>>[
+              PlexDataGridColumn<_Person>(
+                id: 'autoHdr',
+                title: 'AutoHeader',
+                sizeMode: PlexDataGridColumnSizeMode.auto,
+                value: (_Person row) => row.name,
+              ),
+            ],
+          ),
+        ),
+      );
+      return _enclosingSizedBox(tester, find.text('AUTOHEADER')).width;
+    }
+
+    final double withoutFilter = await pumpAutoWidth(showColumnFilters: false);
+    final double withFilter = await pumpAutoWidth(showColumnFilters: true);
+    expect(withFilter, greaterThan(withoutFilter));
+    expect(
+      withFilter - withoutFilter,
+      closeTo(PlexDataGridSizer.filterIconExtra, 1),
+    );
+  });
+
+  testWidgets('custom cell taller than density grows auto row', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        _grid(
+          showSearch: false,
+          showFooter: false,
+          rowSizeMode: PlexDataGridRowSizeMode.auto,
+          columns: <PlexDataGridColumn<_Person>>[
+            PlexDataGridColumn<_Person>(
+              id: 'customTall',
+              title: 'Custom',
+              width: 120,
+              value: (_Person row) => row.name,
+              cell: (BuildContext context, _Person row) {
+                if (row.id == 1) {
+                  return const SizedBox(height: 72, child: Text('Tall custom'));
+                }
+                return Text(row.name);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final double tallHeight = tester
+        .getSize(find.byKey(const ValueKey<Object>('plex-data-grid-row-1')))
+        .height;
+    final double shortHeight = tester
+        .getSize(find.byKey(const ValueKey<Object>('plex-data-grid-row-2')))
+        .height;
+    expect(tallHeight, greaterThanOrEqualTo(72));
+    expect(tallHeight, greaterThan(shortHeight));
+    expect(find.text('Tall custom'), findsOneWidget);
+  });
+
+  testWidgets('freeze plus auto keeps matching row heights', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        _grid(
+          showSearch: false,
+          showFooter: false,
+          frozenColumnCount: 1,
+          rowSizeMode: PlexDataGridRowSizeMode.auto,
+          columns: <PlexDataGridColumn<_Person>>[
+            PlexDataGridColumn<_Person>(
+              id: 'frozenName',
+              title: 'Name',
+              width: 100,
+              value: (_Person row) => row.name,
+            ),
+            PlexDataGridColumn<_Person>(
+              id: 'scrollCustom',
+              title: 'Custom',
+              width: 120,
+              value: (_Person row) => row.age,
+              cell: (BuildContext context, _Person row) {
+                if (row.id == 1) {
+                  return const SizedBox(height: 72, child: Text('Frozen tall'));
+                }
+                return Text('${row.age}');
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final double frozenHeight = tester
+        .getSize(find.byKey(const ValueKey<Object>('plex-data-grid-row-f-1')))
+        .height;
+    final double scrollHeight = tester
+        .getSize(find.byKey(const ValueKey<Object>('plex-data-grid-row-1')))
+        .height;
+    expect(frozenHeight, greaterThanOrEqualTo(72));
+    expect(scrollHeight, frozenHeight);
+  });
+
+  testWidgets('text scale above 1 increases auto wrap height', (tester) async {
+    const String wrapCell =
+        'alpha bravo charlie delta echo foxtrot golf hotel india';
+    const List<_Person> rows = <_Person>[
+      _Person(id: 101, name: wrapCell, age: 1),
+    ];
+
+    Future<double> pumpScaled(double scale) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(
+            useMaterial3: true,
+            extensions: <ThemeExtension<dynamic>>[PlexThemeData.fallback()],
+          ),
+          builder: (BuildContext context, Widget? child) {
+            return MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(scale)),
+              child: child!,
+            );
+          },
+          home: Scaffold(
+            body: SizedBox(
+              width: 900,
+              height: 640,
+              child: _grid(
+                rows: rows,
+                showSearch: false,
+                showFooter: false,
+                rowSizeMode: PlexDataGridRowSizeMode.auto,
+                columns: <PlexDataGridColumn<_Person>>[
+                  PlexDataGridColumn<_Person>(
+                    id: 'wrapScale',
+                    title: 'WrapScale',
+                    width: 80,
+                    sizeMode: PlexDataGridColumnSizeMode.fixed,
+                    value: (_Person row) => row.name,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester
+          .getSize(find.byKey(const ValueKey<Object>('plex-data-grid-row-101')))
+          .height;
+    }
+
+    final double unscaled = await pumpScaled(1);
+    final double scaled = await pumpScaled(2);
+    expect(scaled, greaterThan(unscaled));
+  });
+
+  testWidgets('fixed row size mode keeps density height', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        _grid(
+          showSearch: false,
+          showFooter: false,
+          columns: <PlexDataGridColumn<_Person>>[
+            PlexDataGridColumn<_Person>(
+              id: 'fixedRow',
+              title: 'FixedRow',
+              width: 80,
+              value: (_Person row) =>
+                  'alpha bravo charlie delta echo foxtrot golf',
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(
+      tester
+          .getSize(find.byKey(const ValueKey<Object>('plex-data-grid-row-1')))
+          .height,
+      44,
+    );
+  });
 }
 
 class _MutablePerson {

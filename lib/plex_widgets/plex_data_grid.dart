@@ -2376,20 +2376,6 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
           widget.columns,
           widget.rowSizeMode,
         );
-        final List<double>? lineHeights = fixedRows
-            ? null
-            : <double>[
-                for (final PlexDataGridLine<T> line in pageLines)
-                  line.row == null
-                      ? sizer.densityRowHeight(density)
-                      : _resolveAutoRowHeight(
-                          context: context,
-                          sizer: sizer,
-                          row: line.row as T,
-                          widths: widths,
-                          density: density,
-                        ),
-              ];
         final double headerHeight = sizer.resolveHeaderHeight(
           columns: widget.columns,
           columnWidths: widths,
@@ -2409,78 +2395,101 @@ class _PlexDataGridState<T> extends State<PlexDataGrid<T>> {
         final List<PlexDataGridLine<T>> scrollingLines = frozenLines.isEmpty
             ? pageLines
             : pageLines.sublist(frozenLines.length);
-        final List<double>? frozenHeights = lineHeights?.sublist(
-          0,
-          frozenLines.length,
-        );
-        final List<double>? scrollHeights = lineHeights?.sublist(
-          frozenLines.length,
-        );
-        if (frozen > 0) {
-          return _buildFrozenBody(
-            theme: theme,
-            colors: colors,
-            density: density,
-            pageLines: pageLines,
-            pageRows: pageRows,
-            frozenLines: frozenLines,
-            scrollingLines: scrollingLines,
-            widths: widths,
-            frozen: frozen,
-            headerHeight: headerHeight,
-            frozenHeights: frozenHeights,
-            scrollHeights: scrollHeights,
+        Widget buildLaidOutBody(List<double>? lineHeights) {
+          final List<double>? frozenHeights = lineHeights?.sublist(
+            0,
+            frozenLines.length,
           );
-        }
-        final double gridWidth = constraints.maxWidth.isFinite
-            ? math.max(minWidth, constraints.maxWidth)
-            : minWidth;
-        return Scrollbar(
-          controller: _horizontal,
-          notificationPredicate: (ScrollNotification notification) {
-            return notification.depth == 0 &&
-                notification.metrics.axis == Axis.horizontal;
-          },
-          child: SingleChildScrollView(
+          final List<double>? scrollHeights = lineHeights?.sublist(
+            frozenLines.length,
+          );
+          if (frozen > 0) {
+            return _buildFrozenBody(
+              theme: theme,
+              colors: colors,
+              density: density,
+              pageLines: pageLines,
+              pageRows: pageRows,
+              frozenLines: frozenLines,
+              scrollingLines: scrollingLines,
+              widths: widths,
+              frozen: frozen,
+              headerHeight: headerHeight,
+              frozenHeights: frozenHeights,
+              scrollHeights: scrollHeights,
+            );
+          }
+          final double gridWidth = constraints.maxWidth.isFinite
+              ? math.max(minWidth, constraints.maxWidth)
+              : minWidth;
+          return Scrollbar(
             controller: _horizontal,
-            primary: false,
-            scrollDirection: Axis.horizontal,
-            child: SizedBox(
-              width: gridWidth,
-              child: Column(
-                children: [
-                  _buildHeader(
-                    theme,
-                    colors,
-                    density,
-                    pageRows,
-                    widths,
-                    headerHeight: headerHeight,
-                  ),
-                  if (frozenLines.isNotEmpty)
-                    _buildFrozenRowBand(
-                      theme: theme,
-                      colors: colors,
-                      density: density,
-                      lines: frozenLines,
-                      widths: widths,
-                      lineHeights: frozenHeights,
+            notificationPredicate: (ScrollNotification notification) {
+              return notification.depth == 0 &&
+                  notification.metrics.axis == Axis.horizontal;
+            },
+            child: SingleChildScrollView(
+              controller: _horizontal,
+              primary: false,
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: gridWidth,
+                child: Column(
+                  children: [
+                    _buildHeader(
+                      theme,
+                      colors,
+                      density,
+                      pageRows,
+                      widths,
+                      headerHeight: headerHeight,
                     ),
-                  Expanded(
-                    child: _buildScrollingLines(
-                      theme: theme,
-                      colors: colors,
-                      density: density,
-                      pageLines: pageLines,
-                      scrollingLines: scrollingLines,
-                      widths: widths,
-                      lineHeights: scrollHeights,
+                    if (frozenLines.isNotEmpty)
+                      _buildFrozenRowBand(
+                        theme: theme,
+                        colors: colors,
+                        density: density,
+                        lines: frozenLines,
+                        widths: widths,
+                        lineHeights: frozenHeights,
+                      ),
+                    Expanded(
+                      child: _buildScrollingLines(
+                        theme: theme,
+                        colors: colors,
+                        density: density,
+                        pageLines: pageLines,
+                        scrollingLines: scrollingLines,
+                        widths: widths,
+                        lineHeights: scrollHeights,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
+          );
+        }
+
+        if (fixedRows) {
+          return buildLaidOutBody(null);
+        }
+        return _AutoRowMeasureHost(
+          measure: () {
+            return <double>[
+              for (final PlexDataGridLine<T> line in pageLines)
+                line.row == null
+                    ? sizer.densityRowHeight(density)
+                    : _resolveAutoRowHeight(
+                        context: context,
+                        sizer: sizer,
+                        row: line.row as T,
+                        widths: widths,
+                        density: density,
+                      ),
+            ];
+          },
+          builder: buildLaidOutBody,
         );
       },
     );
@@ -3940,8 +3949,7 @@ double? _measureCustomCellHeight({
 }) {
   if (maxWidth <= 0) return 0;
   final PipelineOwner pipelineOwner = PipelineOwner();
-  final FocusManager focusManager = FocusManager();
-  final BuildOwner buildOwner = BuildOwner(focusManager: focusManager);
+  final BuildOwner buildOwner = WidgetsBinding.instance.buildOwner!;
   final _GridMeasureBox root = _GridMeasureBox();
   pipelineOwner.rootNode = root;
 
@@ -3955,43 +3963,240 @@ double? _measureCustomCellHeight({
       container: root,
       child: InheritedTheme.captureAll(
         context,
-        MediaQuery(
-          data: media,
-          child: Directionality(
-            textDirection: textDirection,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: PlexDim.small),
-              child: child,
-            ),
-          ),
+        _wrapMeasuredCell(
+          context: context,
+          media: media,
+          textDirection: textDirection,
+          child: child,
         ),
       ),
     ).attachToRenderTree(buildOwner);
     buildOwner.buildScope(element);
     buildOwner.finalizeTree();
     root.layout(BoxConstraints(maxWidth: maxWidth));
-    return root.size.height;
+    return root.measuredHeight;
   } catch (_) {
     return null;
   } finally {
     if (element != null) {
-      RenderObjectToWidgetAdapter<RenderBox>(container: root)
-          .attachToRenderTree(buildOwner, element);
+      final RenderObjectToWidgetElement<RenderBox> measureElement = element;
+      buildOwner.buildScope(measureElement, () {
+        measureElement.update(
+          RenderObjectToWidgetAdapter<RenderBox>(container: root),
+        );
+      });
       buildOwner.finalizeTree();
     }
     pipelineOwner.rootNode = null;
     pipelineOwner.dispose();
-    focusManager.dispose();
   }
+}
+
+Widget _wrapMeasuredCell({
+  required BuildContext context,
+  required MediaQueryData media,
+  required TextDirection textDirection,
+  required Widget child,
+}) {
+  final Widget hosted = MediaQuery(
+    data: media,
+    child: Directionality(
+      textDirection: textDirection,
+      child: Overlay.wrap(
+        alwaysSizeToContent: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: PlexDim.small),
+            child: child,
+          ),
+        ),
+      ),
+    ),
+  );
+  if (Localizations.maybeLocaleOf(context) != null) {
+    return Localizations.override(context: context, child: hosted);
+  }
+  return Localizations(
+    locale: const Locale('en', 'US'),
+    delegates: const <LocalizationsDelegate<dynamic>>[
+      DefaultMaterialLocalizations.delegate,
+      DefaultWidgetsLocalizations.delegate,
+    ],
+    child: hosted,
+  );
+}
+
+typedef _AutoRowHeightsMeasurer = List<double> Function();
+typedef _AutoRowHeightsBuilder = Widget Function(List<double>? lineHeights);
+
+class _AutoRowMeasureHost extends RenderObjectWidget {
+  const _AutoRowMeasureHost({required this.measure, required this.builder});
+
+  final _AutoRowHeightsMeasurer measure;
+  final _AutoRowHeightsBuilder builder;
+
+  @override
+  RenderObjectElement createElement() => _AutoRowMeasureHostElement(this);
+
+  @override
+  RenderObject createRenderObject(BuildContext context) {
+    return _RenderAutoRowMeasureHost();
+  }
+}
+
+class _AutoRowMeasureHostElement extends RenderObjectElement {
+  _AutoRowMeasureHostElement(_AutoRowMeasureHost super.widget);
+
+  Element? _child;
+
+  @override
+  _AutoRowMeasureHost get widget => super.widget as _AutoRowMeasureHost;
+
+  @override
+  _RenderAutoRowMeasureHost get renderObject =>
+      super.renderObject as _RenderAutoRowMeasureHost;
+
+  @override
+  void mount(Element? parent, Object? newSlot) {
+    super.mount(parent, newSlot);
+    renderObject
+      ..measure = widget.measure
+      ..onMeasured = _rebuildWithMeasuredHeights;
+  }
+
+  @override
+  void update(_AutoRowMeasureHost newWidget) {
+    super.update(newWidget);
+    renderObject
+      ..measure = newWidget.measure
+      ..onMeasured = _rebuildWithMeasuredHeights
+      ..markNeedsBuild();
+  }
+
+  @override
+  void markNeedsBuild() {
+    renderObject.markNeedsBuild();
+    super.markNeedsBuild();
+  }
+
+  @override
+  void performRebuild() {
+    renderObject.markNeedsBuild();
+    super.performRebuild();
+  }
+
+  @override
+  void unmount() {
+    renderObject
+      ..measure = null
+      ..onMeasured = null;
+    super.unmount();
+  }
+
+  void _rebuildWithMeasuredHeights(List<double> heights) {
+    owner!.buildScope(this, () {
+      _child = updateChild(_child, widget.builder(heights), null);
+    });
+  }
+
+  @override
+  void visitChildren(ElementVisitor visitor) {
+    if (_child != null) {
+      visitor(_child!);
+    }
+  }
+
+  @override
+  void forgetChild(Element child) {
+    assert(child == _child);
+    _child = null;
+    super.forgetChild(child);
+  }
+
+  @override
+  void insertRenderObjectChild(RenderObject child, Object? slot) {
+    assert(slot == null);
+    assert(renderObject.debugValidateChild(child));
+    renderObject.child = child as RenderBox;
+  }
+
+  @override
+  void moveRenderObjectChild(
+    RenderObject child,
+    Object? oldSlot,
+    Object? newSlot,
+  ) {
+    assert(false);
+  }
+
+  @override
+  void removeRenderObjectChild(RenderObject child, Object? slot) {
+    assert(renderObject.child == child);
+    renderObject.child = null;
+  }
+}
+
+class _RenderAutoRowMeasureHost extends RenderBox
+    with RenderObjectWithChildMixin<RenderBox> {
+  _AutoRowHeightsMeasurer? measure;
+  ValueChanged<List<double>>? onMeasured;
+  bool _needsBuild = true;
+
+  void markNeedsBuild() {
+    _needsBuild = true;
+    markNeedsLayout();
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) => 0;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => 0;
+
+  @override
+  double computeMinIntrinsicHeight(double width) => 0;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => 0;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    return constraints.biggest.isFinite ? constraints.biggest : Size.zero;
+  }
+
+  @override
+  void performLayout() {
+    final List<double> heights = measure!();
+    if (_needsBuild || child == null) {
+      invokeLayoutCallback<BoxConstraints>((BoxConstraints _) {
+        onMeasured!(heights);
+      });
+      _needsBuild = false;
+    }
+    final RenderBox? laidOutChild = child;
+    if (laidOutChild != null) {
+      laidOutChild.layout(constraints, parentUsesSize: true);
+      size = constraints.constrain(laidOutChild.size);
+    } else {
+      size = constraints.biggest;
+    }
+  }
+
+  @override
+  void debugAssertDoesMeetConstraints() {}
 }
 
 class _GridMeasureBox extends RenderBox
     with RenderObjectWithChildMixin<RenderBox> {
+  double measuredHeight = 0;
+
   @override
   void performLayout() {
     final RenderBox? child = this.child;
     if (child == null) {
       size = constraints.smallest;
+      measuredHeight = size.height;
       return;
     }
     child.layout(
@@ -3999,6 +4204,7 @@ class _GridMeasureBox extends RenderBox
       parentUsesSize: true,
     );
     size = constraints.constrain(child.size);
+    measuredHeight = size.height;
   }
 
   @override

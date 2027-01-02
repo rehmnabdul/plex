@@ -1,3 +1,8 @@
+## 1.0.14
+
+### Fix
+- Measure `PlexDataGrid` auto-row custom cells with `Material`, `Localizations`, and `Overlay` so `Chip`, `IconButton`, `Tooltip`, and `PopupMenuButton` cells no longer throw during height measurement
+
 ## 1.0.13
 
 ### New

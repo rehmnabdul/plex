@@ -1528,6 +1528,71 @@ void main() {
     expect(find.text('Tall custom'), findsOneWidget);
   });
 
+  testWidgets('auto row measures Material custom cells without ancestor errors', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        _grid(
+          showSearch: false,
+          showFooter: false,
+          rowSizeMode: PlexDataGridRowSizeMode.auto,
+          columns: <PlexDataGridColumn<_Person>>[
+            PlexDataGridColumn<_Person>(
+              id: 'materialCells',
+              title: 'Material',
+              width: 220,
+              value: (_Person row) => row.name,
+              cell: (BuildContext context, _Person row) {
+                if (row.id != 1) {
+                  return Text(row.name);
+                }
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    const Chip(label: Text('Ready')),
+                    IconButton(
+                      tooltip: 'Info',
+                      onPressed: () {},
+                      icon: const Icon(Icons.info_outline),
+                    ),
+                    const Tooltip(
+                      message: 'Defects',
+                      child: Icon(Icons.visibility_outlined, size: 18),
+                    ),
+                    PopupMenuButton<String>(
+                      itemBuilder: (BuildContext context) {
+                        return const <PopupMenuEntry<String>>[
+                          PopupMenuItem<String>(value: 'a', child: Text('A')),
+                        ];
+                      },
+                    ),
+                    const SizedBox(height: 72, child: Text('Tall material')),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    final double tallHeight = tester
+        .getSize(find.byKey(const ValueKey<Object>('plex-data-grid-row-1')))
+        .height;
+    final double shortHeight = tester
+        .getSize(find.byKey(const ValueKey<Object>('plex-data-grid-row-2')))
+        .height;
+    expect(tallHeight, greaterThan(44));
+    expect(tallHeight, greaterThanOrEqualTo(72));
+    expect(tallHeight, greaterThan(shortHeight));
+    expect(find.text('Ready'), findsOneWidget);
+    expect(find.text('Tall material'), findsOneWidget);
+    expect(find.byType(Chip), findsOneWidget);
+    expect(find.byType(PopupMenuButton<String>), findsOneWidget);
+  });
+
   testWidgets('freeze plus auto keeps matching row heights', (tester) async {
     await tester.pumpWidget(
       _wrap(
